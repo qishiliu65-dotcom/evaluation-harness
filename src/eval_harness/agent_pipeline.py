@@ -1,7 +1,10 @@
 import json
 
-from .agent_tools import execute_tool
+from openai import APIError
+
+from .agent_errors import AgentAPIError
 from .agent_schemas import AGENT_TOOLS
+from .agent_tools import execute_tool
 from .systems import LLMSystem
 
 
@@ -26,23 +29,36 @@ def run_agent(user_input: str, llm: LLMSystem) -> dict:
     运行单轮 Tool-calling Agent。
 
     1. 请求模型选择工具或直接回答。
-    2. 解析参数并执行本轮全部工具调用。
-    3. 保存工具调用和执行记录。
+    2. 解析参数，区分 JSON 语法错误和参数错误。
+    3. 执行本轮工具调用，并保存记录。
     4. 将全部工具结果回传模型。
-    5. 获取最终回答并返回完整记录。
+    5. 获取最终回答，返回答案和工具记录。
 
-    不进行多轮工具调用，也不在这里实现重试。
+    两处模型请求失败时，分别记录：
+    - tool_selection：第一次请求失败。
+    - final_response：第二次请求失败。
+
+    本函数不实现自动重试，也不执行第二轮工具调用。
     """
 
     # 1. 发起第一次模型请求。
-    response = request_tool_calls(user_input, llm)
+    # 只捕获 SDK API 异常，不把普通代码错误包装成 API 失败。
+    try:
+        response = request_tool_calls(user_input, llm)
+    except APIError as exc:
+        # from exc 保留原始异常，可通过 __cause__ 读取。
+        raise AgentAPIError(
+            stage="tool_selection",
+        ) from exc
 
+    # API 返回了响应，但没有候选消息。
+    # 这是响应内容检查，放在 try/except 外面。
     if not response.choices:
         raise ValueError("Agent returned no response choices")
 
     message = response.choices[0].message
 
-    # 2. 没有工具调用时，直接返回模型文本。
+    # 2. 模型没有提出工具调用时，直接返回文本。
     if not message.tool_calls:
         final_answer = message.content
 
@@ -56,30 +72,42 @@ def run_agent(user_input: str, llm: LLMSystem) -> dict:
             "tool_calls": [],
         }
 
-    # 3. 有工具调用的情况，准备记录列表
-    # 创建一个空列表，每个元素将是一条调用记录字典。
+    # 3. 依次处理第一轮模型提出的全部工具调用。
     tool_records: list[dict] = []
 
     for call in message.tool_calls:
-        # 读取当前工具调用的函数名称，例如 "add_numbers"。
+        # 读取工具名称和原始 JSON 参数字符串。
         tool_name = call.function.name
-
-        # 读取模型生成的原始参数，它是 JSON 字符串，例如 '{"a": 12, "b": 7}'。
-        # 后续需要用 json.loads() 将其解析为 Python 字典，才能交给工具执行器。
         raw_arguments = call.function.arguments
 
-        # 将模型返回的 JSON 字符串解析为 Python 数据。
+        # 区分“JSON 解析失败”和“解析成功但结果不是字典”。
         try:
             arguments = json.loads(raw_arguments)
+            json_error = False
         except json.JSONDecodeError:
             arguments = None
+            json_error = True
 
-        # 如果解析后的参数是字典，就交给工具执行器；如果不是字典，就记录参数错误，不执行工具。
-        if isinstance(arguments, dict):
+        # JSON 语法错误：不进入工具执行器。
+        if json_error:
+            execution_result = {
+                "tool_name": tool_name,
+                "success": False,
+                "result": None,
+                "error": "invalid_json",
+            }
+
+        # JSON 解析成功且是字典：
+        # 由执行器检查工具名、必填参数、参数类型和取值。
+        # 未知工具由执行器返回 unknown_tool。
+        elif isinstance(arguments, dict):
             execution_result = execute_tool(
                 tool_name,
                 arguments,
             )
+
+        # null、数组、数字等可以是合法 JSON，
+        # 但不符合工具参数必须为字典的要求。
         else:
             execution_result = {
                 "tool_name": tool_name,
@@ -88,7 +116,7 @@ def run_agent(user_input: str, llm: LLMSystem) -> dict:
                 "error": "invalid_arguments",
             }
 
-        # 成功和失败都保留记录，便于后续评测。
+        # 成功和失败都记录，保留原始参数便于分析。
         tool_records.append({
             "tool_call_id": call.id,
             "tool_name": tool_name,
@@ -97,45 +125,49 @@ def run_agent(user_input: str, llm: LLMSystem) -> dict:
             "execution_result": execution_result,
         })
 
-    # 4. 建立第二次请求的消息列表发给模型，恢复对话上下文：
-    # 用户原始问题 + 模型第一次提出的全部工具调用。
+    # 4. 恢复对话上下文。
+    # 保留用户问题，以及模型第一次提出工具调用的原始消息。
     messages = [
         {
             "role": "user",
             "content": user_input,
         },
-        # 这里的message是模型第一次回复的消息，对应前面的代码message = response.choices[0].message，其中包含它提出的工具调用。
         message.model_dump(exclude_none=True),
     ]
 
-    # 5. 为每个调用追加对应的工具结果。
-    # 即使执行失败，也要回传失败信息。
+    # 5. 为每个工具调用追加对应的执行结果。
+    # 这里只整理消息，不会再次执行工具。
     for record in tool_records:
         messages.append({
             "role": "tool",
             "tool_call_id": record["tool_call_id"],
-            # json.dumps() 把执行结果转为字符串；ensure_ascii=False 表示如果结果里有中文，直接保留中文，不转换成 \u... 形式。
             "content": json.dumps(
                 record["execution_result"],
                 ensure_ascii=False,
             ),
         })
 
-    # 6. 全部结果加入 messages 后，只发送一次第二轮请求。
-    # 本次不提供 tools，不开启新的工具调用轮次。
-    final_response = llm.client.chat.completions.create(
-        model=llm.model,
-        messages=messages,
-    )
+    # 6. 全部工具结果准备好后，发起第二次模型请求。
+    # 不传 tools，本轮只获取最终回答。
+    try:
+        final_response = llm.client.chat.completions.create(
+            model=llm.model,
+            messages=messages,
+        )
+    except APIError as exc:
+        # 工具已经处理完成。
+        # 这里只包装异常，不重新请求，也不重新执行工具。
+        raise AgentAPIError(
+            stage="final_response",
+        ) from exc
 
+    # 7. 检查第二次响应。
     if not final_response.choices:
         raise ValueError("Agent returned no final response choices")
 
-    # 取出第二次的模型消息
     final_message = final_response.choices[0].message
 
-    # 若服务意外返回新的工具调用，明确拒绝，
-    # 不把尚未完成的流程当作最终回答。
+    # 当前实现不支持继续执行第二轮工具调用。
     if final_message.tool_calls:
         raise ValueError(
             "Agent requested additional tools in the final response"
@@ -143,11 +175,11 @@ def run_agent(user_input: str, llm: LLMSystem) -> dict:
 
     final_answer = final_message.content
 
-    # 7. 最终回答必须包含非空白文本。
+    # 最终回答必须包含非空白文本。
     if final_answer is None or not final_answer.strip():
         raise ValueError("Agent returned no final answer")
 
-    # 8. 返回答案和工具执行记录。
+    # 8. 正常完成后返回答案及工具执行记录。
     return {
         "user_input": user_input,
         "final_answer": final_answer,

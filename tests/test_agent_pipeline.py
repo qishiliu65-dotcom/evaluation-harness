@@ -1,13 +1,14 @@
 import json
 import pytest
+import httpx
 
 from eval_harness.agent_tools import execute_tool
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
-
 from eval_harness.agent_pipeline import run_agent
 from eval_harness.agent_schemas import AGENT_TOOLS
-
+from openai import APIConnectionError
+from eval_harness.agent_errors import AgentAPIError
 
 def test_run_agent_single_tool_call():
     """验证工具选择、执行、结果回填及最终答案返回。"""
@@ -429,9 +430,8 @@ def test_run_agent_invalid_json():
         "tool_name": "add_numbers",
         "success": False,
         "result": None,
-        "error": "invalid_arguments",
+        "error": "invalid_json",
     }
-
     assert record["execution_result"] == expected_failure
 
     # 3. 流程继续到第二次请求，并返回预设的模型文本。
@@ -566,3 +566,447 @@ def test_run_agent_empty_final_answer():
 
     assert execution_result["success"] is True
     assert execution_result["result"] == 19.0
+
+
+def test_run_agent_empty_first_choices():
+    """第一次响应没有候选消息时，明确报错，不执行工具。"""
+
+    # 1. 模拟第一轮 API 返回空 choices。
+    response = SimpleNamespace(choices=[])
+
+    # 2. 创建假的模型客户端。
+    llm = MagicMock()
+    llm.model = "test-model"
+
+    mock_create = llm.client.chat.completions.create
+    mock_create.return_value = response
+
+    # 3. 替换 Agent 使用的工具执行器，检查是否发生错误调用。
+    with patch(
+        "eval_harness.agent_pipeline.execute_tool"
+    ) as mock_execute_tool:
+
+        # 必须抛出明确的 ValueError，
+        # 不能直接访问 choices[0] 导致 IndexError。
+        with pytest.raises(
+            ValueError,
+            match="no response choices",
+        ):
+            run_agent(
+                user_input="Say hello.",
+                llm=llm,
+            )
+
+        # 这个断言放在 pytest.raises 外面，
+        # 才能在预期异常被捕获后继续执行。
+        mock_execute_tool.assert_not_called()
+
+    # 第一次响应已经无效，不应该继续请求模型。
+    mock_create.assert_called_once()
+
+
+def test_run_agent_empty_final_choices():
+    """工具执行成功，但第二次响应没有候选消息时，应明确报错。"""
+
+    user_input = "Use add_numbers to add 12 and 7."
+
+    # 1. 第一轮模型正常提出工具调用。
+    tool_call = SimpleNamespace(
+        id="call_empty_final_choices",
+        function=SimpleNamespace(
+            name="add_numbers",
+            arguments='{"a": 12, "b": 7}',
+        ),
+    )
+
+    # 复用已有辅助函数，生成第一轮响应。
+    first_response = make_tool_response([tool_call])
+
+    # 2. 第二轮响应故意不包含任何候选消息。
+    final_response = SimpleNamespace(choices=[])
+
+    # 3. 按顺序设置两次模型请求的返回结果。
+    llm = MagicMock()
+    llm.model = "test-model"
+
+    mock_create = llm.client.chat.completions.create
+    mock_create.side_effect = [
+        first_response,
+        final_response,
+    ]
+
+    # 4. wraps 保留真实工具执行，同时记录调用情况。
+    # 因此本地 add_numbers 会实际计算，但不会请求网络。
+    with patch(
+        "eval_harness.agent_pipeline.execute_tool",
+        wraps=execute_tool,
+    ) as mock_execute_tool:
+
+        with pytest.raises(
+            ValueError,
+            match="no final response choices",
+        ):
+            run_agent(
+                user_input=user_input,
+                llm=llm,
+            )
+
+        # 第一轮工具必须执行一次，且参数正确。
+        mock_execute_tool.assert_called_once_with(
+            "add_numbers",
+            {"a": 12, "b": 7},
+        )
+
+    # 5. 确认程序确实到达第二次模型请求。
+    assert mock_create.call_count == 2
+
+    second_request = mock_create.call_args_list[1].kwargs
+
+    assert second_request["model"] == "test-model"
+    assert "tools" not in second_request
+
+    messages = second_request["messages"]
+
+    # 用户消息 + assistant 工具调用消息 + 一条工具结果。
+    assert len(messages) == 3
+
+    # 6. 提取回填给模型的工具消息。
+    tool_messages = [
+        message
+        for message in messages
+        if message["role"] == "tool"
+    ]
+
+    assert len(tool_messages) == 1
+
+    tool_message = tool_messages[0]
+
+    # 工具结果必须关联到原始调用。
+    assert tool_message["tool_call_id"] == "call_empty_final_choices"
+
+    # 7. 检查实际回填的结果，证明工具执行成功。
+    tool_result = json.loads(tool_message["content"])
+
+    assert tool_result["tool_name"] == "add_numbers"
+    assert tool_result["success"] is True
+    assert tool_result["result"] == 19.0
+    assert tool_result["error"] is None
+
+
+def test_run_agent_unexpected_second_tool_call():
+    """最终响应请求额外工具时，应报错且不执行新工具。"""
+
+    user_input = "Use add_numbers to add 12 and 7."
+
+    # 1. 第一轮工具调用：允许执行。
+    first_tool_call = SimpleNamespace(
+        id="call_first",
+        function=SimpleNamespace(
+            name="add_numbers",
+            arguments='{"a": 12, "b": 7}',
+        ),
+    )
+
+    first_response = make_tool_response([first_tool_call])
+
+    # 2. 第二轮意外提出新的工具调用：不允许执行。
+    # 使用不同参数，方便确认执行器只处理了第一轮调用。
+    unexpected_tool_call = SimpleNamespace(
+        id="call_unexpected",
+        function=SimpleNamespace(
+            name="add_numbers",
+            arguments='{"a": 1, "b": 2}',
+        ),
+    )
+
+    final_message = SimpleNamespace(
+        content=None,
+        tool_calls=[unexpected_tool_call],
+    )
+
+    final_response = SimpleNamespace(
+        choices=[
+            SimpleNamespace(message=final_message),
+        ],
+    )
+
+    # 3. 模拟两次模型响应。
+    llm = MagicMock()
+    llm.model = "test-model"
+
+    mock_create = llm.client.chat.completions.create
+    mock_create.side_effect = [
+        first_response,
+        final_response,
+    ]
+
+    # 4. 监控真实工具执行，检查第二轮工具是否被错误执行。
+    with patch(
+        "eval_harness.agent_pipeline.execute_tool",
+        wraps=execute_tool,
+    ) as mock_execute_tool:
+
+        with pytest.raises(
+            ValueError,
+            match="requested additional tools",
+        ):
+            run_agent(
+                user_input=user_input,
+                llm=llm,
+            )
+
+        # 只允许执行第一轮的 12 + 7。
+        # 如果第二轮的 1 + 2 也被执行，这个断言会失败。
+        mock_execute_tool.assert_called_once_with(
+            "add_numbers",
+            {"a": 12, "b": 7},
+        )
+
+    # 5. 不应该继续发起第三次模型请求。
+    assert mock_create.call_count == 2
+
+    second_request = mock_create.call_args_list[1].kwargs
+    assert "tools" not in second_request
+
+    # 6. 确认第一轮工具已经成功执行并回填。
+    tool_messages = [
+        message
+        for message in second_request["messages"]
+        if message["role"] == "tool"
+    ]
+
+    assert len(tool_messages) == 1
+    assert tool_messages[0]["tool_call_id"] == "call_first"
+
+    tool_result = json.loads(tool_messages[0]["content"])
+
+    assert tool_result["success"] is True
+    assert tool_result["result"] == 19.0
+    assert tool_result["error"] is None
+
+
+def test_run_agent_unknown_tool():
+    """未知工具被拒绝，失败结果仍回填模型，并返回最终回答。"""
+
+    user_input = "Use delete_database."
+
+    # 1. 模拟模型请求一个未注册的工具。
+    # 这里只提供工具名称，不定义或执行任何删除操作。
+    tool_call = SimpleNamespace(
+        id="call_unknown",
+        function=SimpleNamespace(
+            name="delete_database",
+            arguments="{}",
+        ),
+    )
+
+    first_response = make_tool_response([tool_call])
+
+    final_answer = "The requested tool is not available."
+    llm = make_mock_llm(
+        first_response,
+        final_content=final_answer,
+    )
+
+    # 2. 使用真实执行器进行白名单检查。
+    # wraps 保留真实行为，同时记录调用参数和次数。
+    with patch(
+        "eval_harness.agent_pipeline.execute_tool",
+        wraps=execute_tool,
+    ) as execute_spy:
+        report = run_agent(user_input, llm)
+
+        execute_spy.assert_called_once_with(
+            "delete_database",
+            {},
+        )
+
+    # 3. Agent 应保留问题，并返回 Mock 模型提供的最终回答。
+    assert report["user_input"] == user_input
+    assert report["final_answer"] == final_answer
+    assert len(report["tool_calls"]) == 1
+
+    # 4. 原始工具名称、调用 ID 和参数应保留。
+    record = report["tool_calls"][0]
+
+    assert record["tool_call_id"] == "call_unknown"
+    assert record["tool_name"] == "delete_database"
+    assert record["raw_arguments"] == "{}"
+    assert record["arguments"] == {}
+
+    # 5. 执行器应拒绝未知工具，返回 unknown_tool。
+    execution_result = record["execution_result"]
+
+    assert execution_result["tool_name"] == "delete_database"
+    assert execution_result["success"] is False
+    assert execution_result["result"] is None
+    assert execution_result["error"] == "unknown_tool"
+
+    # 6. 即使工具执行失败，仍回填失败结果，取得最终回答。
+    mock_create = llm.client.chat.completions.create
+    assert mock_create.call_count == 2
+
+    second_request = mock_create.call_args_list[1].kwargs
+    assert "tools" not in second_request
+
+    messages = second_request["messages"]
+
+    # 用户消息 + assistant 工具调用消息 + 工具结果。
+    assert len(messages) == 3
+    assert messages[1] == (
+        first_response.choices[0].message.model_dump.return_value
+    )
+
+    # 7. 失败结果必须与原始工具调用 ID 对应。
+    tool_message = messages[2]
+
+    assert tool_message["role"] == "tool"
+    assert tool_message["tool_call_id"] == "call_unknown"
+
+    # 解析回填的 JSON，验证失败信息完整保留。
+    assert json.loads(tool_message["content"]) == execution_result
+
+
+def test_run_agent_first_api_error():
+    """第一次 API 失败时，标记 tool_selection，不执行工具。"""
+
+    # 1. 构造请求对象，只用于创建异常，不会发送网络请求。
+    request = httpx.Request(
+        "POST",
+        "https://example.com/v1/chat/completions",
+    )
+
+    original_error = APIConnectionError(
+        request=request,
+    )
+
+    # 2. 创建假客户端。
+    llm = MagicMock()
+    llm.model = "test-model"
+
+    mock_create = llm.client.chat.completions.create
+
+    # side_effect 设置为异常对象：
+    # 调用 create() 时抛出异常，而不是返回响应。
+    mock_create.side_effect = original_error
+
+    # 3. 第一轮请求失败时，不应该执行工具。
+    with patch(
+        "eval_harness.agent_pipeline.execute_tool"
+    ) as mock_execute_tool:
+
+        # as exc_info 保存捕获到的异常，方便检查其属性。
+        with pytest.raises(AgentAPIError) as exc_info:
+            run_agent(
+                user_input="Use add_numbers to add 12 and 7.",
+                llm=llm,
+            )
+
+        mock_execute_tool.assert_not_called()
+
+    # 4. 检查包装后的异常。
+    error = exc_info.value
+
+    assert error.stage == "tool_selection"
+    assert str(error) == (
+        "Agent API request failed at stage: tool_selection"
+    )
+
+    # 必须保留原始异常对象，证明异常链没有丢失。
+    assert error.__cause__ is original_error
+
+    # 5. Agent 没有再次调用 create()。
+    mock_create.assert_called_once()
+
+
+def test_run_agent_final_api_error():
+    """工具执行成功后 API 失败，标记 final_response，不重复执行工具。"""
+
+    user_input = "Use add_numbers to add 12 and 7."
+
+    # 1. 第一轮正常返回工具调用。
+    tool_call = SimpleNamespace(
+        id="call_final_api_error",
+        function=SimpleNamespace(
+            name="add_numbers",
+            arguments='{"a": 12, "b": 7}',
+        ),
+    )
+
+    first_response = make_tool_response([tool_call])
+
+    # 2. 准备第二次请求要抛出的 SDK 异常。
+    request = httpx.Request(
+        "POST",
+        "https://example.com/v1/chat/completions",
+    )
+
+    original_error = APIConnectionError(
+        request=request,
+    )
+
+    # 3. 第一次调用返回正常响应，第二次调用抛出异常。
+    llm = MagicMock()
+    llm.model = "test-model"
+
+    mock_create = llm.client.chat.completions.create
+    mock_create.side_effect = [
+        first_response,
+        original_error,
+    ]
+
+    # 4. 监控真实工具执行。
+    # wraps 保留 execute_tool 的真实行为，同时记录调用。
+    with patch(
+        "eval_harness.agent_pipeline.execute_tool",
+        wraps=execute_tool,
+    ) as execute_spy:
+
+        with pytest.raises(AgentAPIError) as exc_info:
+            run_agent(
+                user_input=user_input,
+                llm=llm,
+            )
+
+        # 工具只执行一次。
+        # 第二次 API 失败后，不应重新执行已经完成的加法。
+        execute_spy.assert_called_once_with(
+            "add_numbers",
+            {"a": 12, "b": 7},
+        )
+
+    # 5. 检查错误阶段和原始异常链。
+    error = exc_info.value
+
+    assert error.stage == "final_response"
+    assert str(error) == (
+        "Agent API request failed at stage: final_response"
+    )
+    assert error.__cause__ is original_error
+
+    # 6. Agent 只调用了两次 create()，没有发起第三次请求。
+    assert mock_create.call_count == 2
+
+    # Mock 即使抛出异常，也会保留本次调用参数。
+    second_request = mock_create.call_args_list[1].kwargs
+
+    assert second_request["model"] == "test-model"
+    assert "tools" not in second_request
+
+    messages = second_request["messages"]
+
+    # 用户消息 + assistant 工具调用消息 + 工具结果。
+    assert len(messages) == 3
+
+    # 7. 检查第二次请求携带了成功的工具结果。
+    tool_message = messages[2]
+
+    assert tool_message["role"] == "tool"
+    assert tool_message["tool_call_id"] == "call_final_api_error"
+
+    execution_result = json.loads(tool_message["content"])
+
+    assert execution_result["tool_name"] == "add_numbers"
+    assert execution_result["success"] is True
+    assert execution_result["result"] == 19.0
+    assert execution_result["error"] is None
