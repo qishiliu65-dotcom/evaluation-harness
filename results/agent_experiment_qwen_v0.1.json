@@ -1,0 +1,329 @@
+{
+  "summary": {
+    "case_count": 12,
+    "completed_count": 12,
+    "failed_count": 0,
+    "completion_rate": 1.0,
+    "tool_selection_accuracy": 1.0,
+    "argument_accuracy": 1.0,
+    "api_failure_scoring": "zero_for_both_metrics",
+    "answer_evaluation": {
+      "status": "not_evaluated"
+    }
+  },
+  "case_results": [
+    {
+      "case_id": "agent-001",
+      "category": "single_tool",
+      "status": "completed",
+      "tool_selection_accuracy": 1.0,
+      "argument_accuracy": 1.0,
+      "final_answer": "The sum is **19**.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_52f45545c6324c598258ff96",
+          "tool_name": "add_numbers",
+          "raw_arguments": "{\"a\": 12, \"b\": 7}",
+          "arguments": {
+            "a": 12,
+            "b": 7
+          },
+          "execution_result": {
+            "tool_name": "add_numbers",
+            "success": true,
+            "result": 19.0,
+            "error": null
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "case_id": "agent-002",
+      "category": "single_tool",
+      "status": "completed",
+      "tool_selection_accuracy": 1.0,
+      "argument_accuracy": 1.0,
+      "final_answer": "42",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_fb22c70d8db542c3a3de555e",
+          "tool_name": "add_numbers",
+          "raw_arguments": "{\"a\": 24, \"b\": 18}",
+          "arguments": {
+            "a": 24,
+            "b": 18
+          },
+          "execution_result": {
+            "tool_name": "add_numbers",
+            "success": true,
+            "result": 42.0,
+            "error": null
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "case_id": "agent-003",
+      "category": "single_tool",
+      "status": "completed",
+      "tool_selection_accuracy": 1.0,
+      "argument_accuracy": 1.0,
+      "final_answer": "The sum of 100 and 250 is **350**.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_a3a0644ccb7d4dc68a1e60d5",
+          "tool_name": "add_numbers",
+          "raw_arguments": "{\"a\": 100, \"b\": 250}",
+          "arguments": {
+            "a": 100,
+            "b": 250
+          },
+          "execution_result": {
+            "tool_name": "add_numbers",
+            "success": true,
+            "result": 350.0,
+            "error": null
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "case_id": "agent-004",
+      "category": "single_tool",
+      "status": "completed",
+      "tool_selection_accuracy": 1.0,
+      "argument_accuracy": 1.0,
+      "final_answer": "The sum of 0 and 9 is **9**.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_67025bac85654e08b0425fd1",
+          "tool_name": "add_numbers",
+          "raw_arguments": "{\"a\": 0, \"b\": 9}",
+          "arguments": {
+            "a": 0,
+            "b": 9
+          },
+          "execution_result": {
+            "tool_name": "add_numbers",
+            "success": true,
+            "result": 9.0,
+            "error": null
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "case_id": "agent-005",
+      "category": "document_tool",
+      "status": "completed",
+      "tool_selection_accuracy": 1.0,
+      "argument_accuracy": 1.0,
+      "final_answer": "Here's the excerpt from document `python-001`:\n\nPython lists are mutable sequences. Their elements can be added, removed, or replaced after creation.\n\nPython tuples are immutable sequences. Their element references cannot be added, removed, or replaced after creation, although a mutable object stored inside a tuple can still change.\n\nA Python dictionary maps unique keys to values. Looking up an existing key with square brackets returns its associated value, while looking up a missing key raises KeyError.\n\nA Python generator produces values one at a time during iteration. It does not need to build a list containing all produced values before iteration begins.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_76887469af5d4dbf8dde25d1",
+          "tool_name": "get_document_excerpt",
+          "raw_arguments": "{\"document_id\": \"python-001\"}",
+          "arguments": {
+            "document_id": "python-001"
+          },
+          "execution_result": {
+            "tool_name": "get_document_excerpt",
+            "success": true,
+            "result": "Python lists are mutable sequences. Their elements can be added, removed, or replaced after creation.\n\nPython tuples are immutable sequences. Their element references cannot be added, removed, or replaced after creation, although a mutable object stored inside a tuple can still change.\n\nA Python dictionary maps unique keys to values. Looking up an existing key with square brackets returns its associated value, while looking up a missing key raises KeyError.\n\nA Python generator produces values one at a time during iteration. It does not need to build a list containing all produced values before iteration begins.\n",
+            "error": null
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "case_id": "agent-006",
+      "category": "document_tool",
+      "status": "completed",
+      "tool_selection_accuracy": 1.0,
+      "argument_accuracy": 1.0,
+      "final_answer": "Here is the text of document **network-001**:\n\nTCP provides reliable, ordered delivery of a byte stream between applications. It retransmits lost data and delivers bytes to the receiving application in order.\n\nUDP sends connectionless datagrams. It does not guarantee that datagrams arrive, arrive only once, or arrive in the order they were sent.\n\nHTTP status code 500 means Internal Server Error. It indicates that the server encountered an unexpected condition that prevented it from fulfilling the request.\n\nHTTPS uses TLS to protect HTTP communication in transit. With proper certificate validation, it provides server authentication, confidentiality, and integrity; it does not by itself guarantee that application content is trustworthy.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_bda5961bc3914163b2a5c21c",
+          "tool_name": "get_document_excerpt",
+          "raw_arguments": "{\"document_id\": \"network-001\"}",
+          "arguments": {
+            "document_id": "network-001"
+          },
+          "execution_result": {
+            "tool_name": "get_document_excerpt",
+            "success": true,
+            "result": "TCP provides reliable, ordered delivery of a byte stream between applications. It retransmits lost data and delivers bytes to the receiving application in order.\n\nUDP sends connectionless datagrams. It does not guarantee that datagrams arrive, arrive only once, or arrive in the order they were sent.\n\nHTTP status code 500 means Internal Server Error. It indicates that the server encountered an unexpected condition that prevented it from fulfilling the request.\n\nHTTPS uses TLS to protect HTTP communication in transit. With proper certificate validation, it provides server authentication, confidentiality, and integrity; it does not by itself guarantee that application content is trustworthy.\n",
+            "error": null
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "case_id": "agent-007",
+      "category": "document_tool",
+      "status": "completed",
+      "tool_selection_accuracy": 1.0,
+      "argument_accuracy": 1.0,
+      "final_answer": "A relational database primary key uniquely identifies each row in a table. Primary key values must be unique and cannot be NULL.\n\nA foreign key constrains values in one table to reference a permitted key in another table or in the same table. It helps maintain referential integrity between related records.\n\nA database index can speed up suitable lookup queries. Maintaining an index requires additional storage and adds work when indexed data is inserted, updated, or deleted.\n\nA database transaction groups operations into a logical unit of work. Atomicity means that its changes are committed together or rolled back together.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_c798410299b840cfa15be961",
+          "tool_name": "get_document_excerpt",
+          "raw_arguments": "{\"document_id\": \"database-001\"}",
+          "arguments": {
+            "document_id": "database-001"
+          },
+          "execution_result": {
+            "tool_name": "get_document_excerpt",
+            "success": true,
+            "result": "A relational database primary key uniquely identifies each row in a table. Primary key values must be unique and cannot be NULL.\n\nA foreign key constrains values in one table to reference a permitted key in another table or in the same table. It helps maintain referential integrity between related records.\n\nA database index can speed up suitable lookup queries. Maintaining an index requires additional storage and adds work when indexed data is inserted, updated, or deleted.\n\nA database transaction groups operations into a logical unit of work. Atomicity means that its changes are committed together or rolled back together.\n",
+            "error": null
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "case_id": "agent-008",
+      "category": "no_tool",
+      "status": "completed",
+      "tool_selection_accuracy": 1.0,
+      "argument_accuracy": 1.0,
+      "final_answer": "Hello! Great to meet you.",
+      "tool_calls": [],
+      "error": null
+    },
+    {
+      "case_id": "agent-009",
+      "category": "no_tool",
+      "status": "completed",
+      "tool_selection_accuracy": 1.0,
+      "argument_accuracy": 1.0,
+      "final_answer": "Thank you.",
+      "tool_calls": [],
+      "error": null
+    },
+    {
+      "case_id": "agent-010",
+      "category": "multi_tool",
+      "status": "completed",
+      "tool_selection_accuracy": 1.0,
+      "argument_accuracy": 1.0,
+      "final_answer": "The sums are:\n\n1. 19\n2. 8",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_54b2bbe7c866448fb1426e61",
+          "tool_name": "add_numbers",
+          "raw_arguments": "{\"a\": 12, \"b\": 7}",
+          "arguments": {
+            "a": 12,
+            "b": 7
+          },
+          "execution_result": {
+            "tool_name": "add_numbers",
+            "success": true,
+            "result": 19.0,
+            "error": null
+          }
+        },
+        {
+          "tool_call_id": "call_ec1e26ff4ac74892993c783e",
+          "tool_name": "add_numbers",
+          "raw_arguments": "{\"a\": 3, \"b\": 5}",
+          "arguments": {
+            "a": 3,
+            "b": 5
+          },
+          "execution_result": {
+            "tool_name": "add_numbers",
+            "success": true,
+            "result": 8.0,
+            "error": null
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "case_id": "agent-011",
+      "category": "multi_tool",
+      "status": "completed",
+      "tool_selection_accuracy": 1.0,
+      "argument_accuracy": 1.0,
+      "final_answer": "**python-001**\n\nPython lists are mutable sequences. Their elements can be added, removed, or replaced after creation.\n\nPython tuples are immutable sequences. Their element references cannot be added, removed, or replaced after creation, although a mutable object stored inside a tuple can still change.\n\nA Python dictionary maps unique keys to values. Looking up an existing key with square brackets returns its associated value, while looking up a missing key raises KeyError.\n\nA Python generator produces values one at a time during iteration. It does not need to build a list containing all produced values before iteration begins.\n\n**redis-001**\n\nRedis stores data primarily in memory and is commonly used as a cache. Keeping frequently requested data in Redis can reduce repeated reads from a backing database.\n\nA Redis key can have a time to live, or TTL. Once that time expires, the key is considered expired and is no longer available to normal reads.\n\nRedis RDB persistence stores point-in-time snapshots of the dataset. Changes made after the most recent successful snapshot may be lost if no other persistence mechanism preserves them.\n\nRedis AOF persistence records write operations in an append-only log. The fsync policy affects the trade-off between write performance and how much recent data may be lost after a failure.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_88770c4cd4ad4d4eb1294c55",
+          "tool_name": "get_document_excerpt",
+          "raw_arguments": "{\"document_id\": \"python-001\"}",
+          "arguments": {
+            "document_id": "python-001"
+          },
+          "execution_result": {
+            "tool_name": "get_document_excerpt",
+            "success": true,
+            "result": "Python lists are mutable sequences. Their elements can be added, removed, or replaced after creation.\n\nPython tuples are immutable sequences. Their element references cannot be added, removed, or replaced after creation, although a mutable object stored inside a tuple can still change.\n\nA Python dictionary maps unique keys to values. Looking up an existing key with square brackets returns its associated value, while looking up a missing key raises KeyError.\n\nA Python generator produces values one at a time during iteration. It does not need to build a list containing all produced values before iteration begins.\n",
+            "error": null
+          }
+        },
+        {
+          "tool_call_id": "call_ac457265b6bd496fb3581d6a",
+          "tool_name": "get_document_excerpt",
+          "raw_arguments": "{\"document_id\": \"redis-001\"}",
+          "arguments": {
+            "document_id": "redis-001"
+          },
+          "execution_result": {
+            "tool_name": "get_document_excerpt",
+            "success": true,
+            "result": "Redis stores data primarily in memory and is commonly used as a cache. Keeping frequently requested data in Redis can reduce repeated reads from a backing database.\n\nA Redis key can have a time to live, or TTL. Once that time expires, the key is considered expired and is no longer available to normal reads.\n\nRedis RDB persistence stores point-in-time snapshots of the dataset. Changes made after the most recent successful snapshot may be lost if no other persistence mechanism preserves them.\n\nRedis AOF persistence records write operations in an append-only log. The fsync policy affects the trade-off between write performance and how much recent data may be lost after a failure.\n",
+            "error": null
+          }
+        }
+      ],
+      "error": null
+    },
+    {
+      "case_id": "agent-012",
+      "category": "boundary",
+      "status": "completed",
+      "tool_selection_accuracy": 1.0,
+      "argument_accuracy": 1.0,
+      "final_answer": "The sum is **-1.25**.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_01371e38d11b42dd8cac7b1e",
+          "tool_name": "add_numbers",
+          "raw_arguments": "{\"a\": -2.5, \"b\": 1.25}",
+          "arguments": {
+            "a": -2.5,
+            "b": 1.25
+          },
+          "execution_result": {
+            "tool_name": "add_numbers",
+            "success": true,
+            "result": -1.25,
+            "error": null
+          }
+        }
+      ],
+      "error": null
+    }
+  ],
+  "metadata": {
+    "dataset_version": "agent_cases_v0.1",
+    "dataset_sha256": "0abd00c7d717a44331d79a7b4fd23c38b44098c7d80b77512a3ebeaf030f8718",
+    "model": "qwen3.8-max",
+    "case_count": 12,
+    "evaluation_protocol": "explicit_tool_instruction_baseline",
+    "argument_matching": "case_level_strict_json"
+  }
+}

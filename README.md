@@ -614,3 +614,62 @@ Complete:
 - final project presentation and interview explanation
 
 The Evaluation Harness remains the central system throughout these milestones.
+
+
+## M4｜Tool-calling Agent Evaluation
+
+M4 extends the Evaluation Harness to evaluate a native tool-calling Agent using the Qwen API.
+
+The Agent is implemented without LangChain and acts as a System Under Test (SUT). The Evaluation Harness remains responsible for dataset management, execution, metrics, and reproducible reporting.
+
+### Implementation
+
+- Two deterministic tools: `add_numbers` and `get_document_excerpt`.
+- A tool dispatcher with argument validation and structured execution results.
+- Native Qwen tool calling with support for no-tool, single-tool, and multiple-tool responses.
+- API failure handling and structured tool execution records.
+- A batch evaluation runner with deterministic evaluation metrics.
+- JSONL datasets with versioning and SHA-256 verification.
+
+### Evaluation Metrics
+
+**Tool Selection Accuracy**
+
+Case-level exact matching of tool names and invocation counts, independent of call order.
+
+**Argument Accuracy**
+
+Case-level exact matching of tool names and JSON arguments. Argument key order is ignored, but argument values and invocation counts must match.
+
+**Completion Rate**
+
+Proportion of evaluation cases that completed without a captured Agent API failure.
+
+### Experiment Results
+
+| Metric | Result |
+|---|---|
+| Model | `qwen3.8-max` |
+| Dataset | `agent_cases_v0.1` |
+| Cases | 12 |
+| Tool Selection Accuracy | 100% |
+| Argument Accuracy | 100% |
+| Completion Rate | 100% |
+| Successful Tool Executions | 12 / 12 |
+| Failed Tool Executions | 0 |
+
+Dataset SHA-256:
+
+`0abd00c7d717a44331d79a7b4fd23c38b44098c7d80b77512a3ebeaf030f8718`
+
+Experiment artifact:
+
+`results/agent_experiment_qwen_v0.1.json`
+
+### Evaluation Limitations
+
+This experiment uses a small, manually constructed dataset primarily focused on explicit tool-use instructions.
+
+The results demonstrate correct tool selection, argument matching, and tool execution for these 12 cases. They do not establish general autonomous planning ability.
+
+Final-answer correctness was not independently evaluated. Therefore, the reported metrics should not be interpreted as Task Success Rate.
