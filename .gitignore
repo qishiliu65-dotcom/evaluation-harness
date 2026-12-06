@@ -20,3 +20,9 @@ Thumbs.db
 *.egg-info/
 
 .pytest_tmp/
+# Local environment variants, build and verification scratch
+.env.*
+!.env.example
+build/
+dist/
+work/

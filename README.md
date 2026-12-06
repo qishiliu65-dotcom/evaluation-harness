@@ -9,7 +9,7 @@
 - 将 BM25/RAG 和 native tool-calling Agent 作为被测对象，记录结构化实验结果。
 - 使用 pytest、版本化数据集及 SHA-256 保留可追溯的工程证据。
 
-> **项目状态（截至 2026-12-05）**：M0–M2 已完成；M3 已完成 BM25/RAG 基线但原计划的三种检索变体对比尚无完整验收证据；M4 的核心 Agent 工程与真实 12-case 评测已完成，但原计划的 Task Success、延迟/成本和系统性失败分类尚未完成；M5 尚未开始。阶段状态与原计划验收标准分开记录，避免过度声称。
+> **项目状态（截至 2026-12-05）**：M0–M2 已完成；M3 已完成 BM25/RAG 基线但原计划的三种检索变体对比尚无完整验收证据；M4 的核心 Agent 工程与真实 12-case 评测已完成，但原计划的 Task Success、延迟/成本和系统性失败分类尚未完成；M5 工程文件与本机离线验收已补齐；Docker 实跑及新提交远端 CI 仍待验证。阶段状态与原计划验收标准分开记录，避免过度声称。
 
 ## Milestone Overview
 
@@ -20,7 +20,7 @@
 | **M2 · Judge Consistency** | 完成 | LLM-as-a-Judge、Human/Gold/Judge、κ/混淆矩阵/分歧分析、rubric 实验 |
 | **M3 · RAG SUT** | 基线完成；全项待核验 | 文档/Chunk、BM25、RAG Pipeline、Recall@K/MRR；三变体比较未证实 |
 | **M4 · Agent SUT** | 核心实现与基线实验完成；全项待补 | Native Qwen Tool Calling、两种工具、batch metrics、12-case 真实实验 |
-| **M5 · Engineering Completion** | 待开始 | Docker Compose、一键复现、CI 核验、README/架构/技术文章、冷启动验收 |
+| **M5 · Engineering Completion** | 部分验收 | Docker/Compose 与 CI 配置、PowerShell 运行说明、离线证据校验；容器与远端新 CI 未验收 |
 
 ## Architecture
 
@@ -115,7 +115,7 @@ The last two commands should yield `12` and:
 0abd00c7d717a44331d79a7b4fd23c38b44098c7d80b77512a3ebeaf030f8718
 ```
 
-The fully documented **fresh-clone dependency setup**, Docker Compose startup and a single-command experiment rerun are **M5 deliverables**, not yet claimed as verified. Live Qwen experiments require valid credentials configured through environment variables and incur API charges; never commit credentials.
+Fresh-clone setup, Docker and offline evidence checks are documented in the M5 section below. Live Qwen runs remain separate and require explicit opt-in; no paid experiment was run during M5.
 
 ---
 
@@ -623,7 +623,7 @@ A stored artifact supports inspection of a **recorded** run; rerunning a stochas
 
 ## Re-running the M4 Evaluation (existing configured environment)
 
-This is a minimal Python workflow using the existing functions, **not yet a single-command M5 entry point**. Configure the Qwen API credential in the environment before executing; this makes real paid API requests. Choose a new output filename so the original report is not overwritten.
+This is a minimal Python workflow using the existing functions, also available through the explicit opt-in M5 script below. Configure the Qwen API credential in the environment before executing; this makes real paid API requests. Choose a new output filename so the original report is not overwritten.
 
 ```python
 from eval_harness.agent_experiment import (
@@ -676,7 +676,7 @@ Run from the project root in a working development environment:
 python -m pytest
 ```
 
-The GitHub Actions workflow was established during M0; verifying a **fresh** CI run and clean-environment setup remains part of M5 acceptance.
+The CI workflow runs the offline suite and evidence audit on push / pull request, with a separate Docker health smoke job. Local verification does not establish remote CI success; see M5 verification limits below.
 
 # Limitations
 
@@ -684,37 +684,132 @@ The GitHub Actions workflow was established during M0; verifying a **fresh** CI 
 - **M2:** The v0.2 boundary dataset has only 12 cases; both rubrics use one underlying model. Some Human labels were AI-assisted and human-reviewed rather than fully independent; the label space is binary, and there is no large-scale inter-rater study.
 - **M3:** The reported 12-case Recall@3/MRR@3 measure retrieval only. A fully documented BM25/dense/hybrid comparison and answer-groundedness evaluation are not yet established.
 - **M4:** The 12-case baseline is mainly explicit tool-use instruction following. It does not assess independent answer correctness, autonomous planning, repeated-run variance, or full cost/latency/failure-taxonomy targets. Application-level retry and timeout management are not claimed.
-- **Engineering:** Fresh-clone setup and Docker Compose boot have not yet passed M5 verification.
+- **Engineering:** Local clean-venv installation is distinct from a measured fresh-clone five-minute acceptance. Docker startup and a fresh remote CI run are still unverified. Dependencies and the base-image tag are not fully locked, so installations may evolve over time.
 
-# M5｜Engineering Completion (next milestone)
+# M5｜Engineering Completion
 
-M5 is **engineering closure**, not a new AI framework or an additional RAG/Agent capability sprint. The controlling plan sets a clear acceptance outcome: **a new developer can clone the repository and get the project running within five minutes**.
+M5 只补工程入口、运行说明与证据检查，不增加评测算法，不重构 Harness 或 SUT。当前状态为 **PARTIAL**：本机离线测试可以验收；Docker 运行和新提交远端 CI 尚无成功证据。
 
-### Priority 0 · Runnable and Reproducible
+## 架构与数据流
 
-1. **Docker / Compose:** provide a minimal `Dockerfile` and `compose.yaml` or `docker-compose.yml` for one-command `docker compose up`, with the existing FastAPI health endpoint available. Never bake API credentials into an image.
-2. **Fresh-clone verification:** document dependency setup, environment variables, health check and pytest commands. Actually test the setup in a clean environment and record steps / blockers.
-3. **Experiment commands:** add a clear, repeatable invocation for deterministic / Judge / RAG / Agent evaluation as supported by current modules. Keep live-API runs explicit and opt-in, and preserve dataset hash/model/outputs.
-4. **CI:** verify that push / pull request automation runs the offline test suite without needing real API secrets. Do not treat an old successful local run as proof of current CI success.
+**Dataset** 保存输入、参考输出/Gold、标签及版本；**Runner** 将输入交给 **SUT**，收集输出与错误；**Evaluator** 对照参考数据评分；**Report** 保存逐条结果、汇总指标与输入 SHA-256。**Harness** 负责组织这些组件，RAG Pipeline 和 Tool-calling Agent 是被评测对象。
 
-### Priority 1 · Evidence and Presentation
+```text
+Dataset ──> Runner ──> SUT (RAG / Tool-calling Agent / Mock)
+   │           │                  │
+   │           └──── outputs/errors
+   └── Gold/reference ──> Evaluator ──> Report (JSON)
+```
 
-5. **README six questions:** explain the problem, system architecture, how to run it, real evaluation tables, limitations, and next steps. Keep metric meanings and dataset size visible.
-6. **Architecture / interview narrative:** provide a compact flow diagram and be able to explain the data path, Judge-vs-Gold distinction, what the RAG / Agent SUTs do, and how errors are exposed.
-7. **Technical article:** write *Why Agreement Is Not Correctness* (`为什么一致率不等于正确性`) based on the actual M2 strict/lenient results rather than general claims.
-8. **Repository cleanup:** investigate stray local files, ensure no API key or sensitive data in committed artifacts, and keep unrelated BM25 baseline JSON files out of accidental commits until reviewed.
+Human 标签用于一致性分析，Gold 用于参考正确性分析；二者不能互换。当前 Agent 指标衡量工具名、参数匹配及正常返回，未独立评价最终答案语义。
 
-### M5 Acceptance Checklist
+## Windows PowerShell：克隆、安装、测试
 
-- [ ] `docker compose up` works from a clean checkout and the health endpoint responds.
-- [ ] A fresh reviewer can follow README setup, run offline tests, and inspect a saved experiment within five minutes (measured in a clean environment).
-- [ ] CI runs the offline test suite successfully on a fresh commit / PR.
-- [ ] Documented experiment commands either reproduce offline results or explicitly disclose live API prerequisites, costs and non-determinism.
-- [ ] README answers the six questions above; architecture and limitations are consistent with committed artifacts.
-- [ ] Technical article and concise project interview walkthrough are completed.
-- [ ] Repository contains no accidental scratch files or exposed credentials.
+前提：Git、Python 3.10+、能够访问 Python 包索引。在希望存放项目的目录执行；若仓库已经存在，直接进入仓库根目录。
 
-**Scope control:** Unfinished M3/M4 research or evaluation acceptance items are tracked separately for Window 00 to prioritize. They are not silently marked complete, nor automatically made prerequisites for M5 engineering closure.
+```powershell
+git clone https://github.com/qishiliu65-dotcom/evaluation-harness.git
+Set-Location evaluation-harness
+py -3.10 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
+.\.venv\Scripts\python.exe -m pip check
+$env:RUN_LLM_INTEGRATION = "0"
+.\.venv\Scripts\python.exe -m pytest
+.\.venv\Scripts\python.exe scripts/verify_artifacts.py
+```
+
+不必激活虚拟环境，也无需修改 PowerShell 执行策略。若没有 `py` 启动器，可用已安装的 `python` 替换创建虚拟环境那一行。相对数据路径要求从仓库根目录运行。默认测试使用 Mock；真实集成测试只有 `RUN_LLM_INTEGRATION=1` 才运行，CI 固定为 `0` 且不注入 Key。
+
+## 启动 FastAPI（不需要 API Key）
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn eval_harness.api:app --host 127.0.0.1 --port 8000
+```
+
+在另一个 PowerShell 窗口执行：
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8000/health
+Start-Process http://127.0.0.1:8000/docs
+```
+
+健康响应为 `{"status":"ok"}`；服务窗口按 Ctrl+C 停止。`POST /evaluate` 只评价传入输出，不调用 API；`POST /run/batch` 会创建真实 LLMSystem，需要凭据且可能计费，不能当作免费健康检查。API 当前无身份认证，仅用于本地评测。
+
+## Docker / Compose
+
+前提：已启动的 Docker Engine（Windows 可用 Docker Desktop 的 Linux containers）及 Docker Compose v2。先从仓库根目录执行：
+
+```powershell
+docker version
+docker compose version
+docker compose config --quiet
+docker compose up --build --wait --wait-timeout 120
+Invoke-RestMethod http://127.0.0.1:8000/health
+docker compose ps
+docker compose logs api
+docker compose down
+```
+
+也可以前台方式执行 `docker compose up --build`，另开窗口检查健康。镜像以非 root 用户运行，入口为 `python -m uvicorn eval_harness.api:app --host 0.0.0.0 --port 8000`。Compose 只绑定主机 `127.0.0.1:8000`；Docker HEALTHCHECK 校验 HTTP 200 与 JSON。`.dockerignore` 使用允许列表，排除本机环境、Key、Git 历史、结果及异常文件；镜像仅包含运行源码与数据。
+
+Key 不作为 build argument、Dockerfile ENV 或代码常量。需要付费模型功能时，仅在你决定执行后，通过当前进程的 `DASHSCOPE_API_KEY` 和 `DASHSCOPE_BASE_URL` 环境变量注入；Compose 转发这两个变量。无凭据即可启动 `/health`。不要提交 Key，也不要分享含凭据的 Compose 展开配置。本机缺少 Docker，以上容器命令尚未实跑通过。
+
+## 离线检查已有实验与 SHA-256
+
+下面的命令不会调用 Qwen：
+
+```powershell
+$report = Get-Content results/agent_experiment_qwen_v0.1.json -Raw -Encoding UTF8 | ConvertFrom-Json
+$report.metadata
+$report.summary
+$report.case_results | Select-Object case_id,status,tool_selection_accuracy,argument_accuracy
+$hash = (Get-FileHash data/agent_cases_v0.1.jsonl -Algorithm SHA256).Hash.ToLowerInvariant()
+if ($hash -ne $report.metadata.dataset_sha256) { throw "Dataset SHA-256 mismatch" }
+$hash
+.\.venv\Scripts\python.exe scripts/verify_artifacts.py
+```
+
+M4 预期为 12 条、三项指标均为 1.0，数据集 SHA-256 为 `0abd00c7d717a44331d79a7b4fd23c38b44098c7d80b77512a3ebeaf030f8718`。校验脚本检查 M1/M3/M4 报告记录的输入指纹，并复用现有 Evaluator 重新核算 M4 已存工具调用的分数、汇总及条目对应关系。它不是重新运行模型，也不验证最终答案正确性，不对所有 M2 指标作独立复核。
+
+`.gitattributes` 对 `data/**` 禁用 Git 换行转换，以保持 Windows/Linux 克隆时的字节指纹。哈希不匹配应检查文件版本或换行变化，不应为通过校验而修改报告中的历史指纹。
+
+可单独重跑现有 BM25 离线检索，不覆盖两个原有未跟踪 JSON：
+
+```powershell
+New-Item -ItemType Directory -Force work | Out-Null
+if (Test-Path work/bm25_m5_rerun.json) { throw "Choose a new output filename" }
+.\.venv\Scripts\python.exe -c "from pathlib import Path; from eval_harness.retrieval_experiment import main; main(Path('work/bm25_m5_rerun.json'))"
+```
+
+这是检索复跑，不执行 RAG 答案生成；其结果不能代替生成答案质量评测。
+
+## 真实 API 实验（单独执行，可能收费）
+
+M5 没有运行收费实验。以下命令只供明确决定付费重跑后使用，不属于默认测试、Docker 启动或 CI。先用安全方式在当前进程设置 `DASHSCOPE_API_KEY` 以及服务提供方对应地域的 OpenAI-compatible `DASHSCOPE_BASE_URL`；项目不会自动读取 `.env`（Compose 的变量插值行为另计）。
+
+```powershell
+# 明确决定付费后才运行；输出文件必须不存在。
+.\.venv\Scripts\python.exe scripts/run_agent_experiment.py --allow-paid-api --model qwen3.8-max --output results/agent_experiment_qwen_v0.1_rerun.json
+```
+
+脚本在创建客户端前检查显式付费标志、输出不存在和数据集指纹，并沿用既有 `run_agent_experiment()` / `save_agent_experiment()`。随机模型、服务版本及凭据可用性可能使重跑结果不同；`qwen3.8-max` 是历史实验标识，未在 M5 重新确认服务可用性。
+
+现有 M1 CLI `python -m eval_harness.cli --dataset data/eval_cases.jsonl --model qwen3.8-max --evaluator exact --output results/eval_v0.1_exact_rerun.json` 也会真实计费，且会覆盖同名输出；仅在单独决定付费、确认新文件名后执行。Judge/RAG 的现有模块和测试已保留，M5 未新增它们的付费运行入口，也不把测试 Mock 结果描述为真实实验。
+
+## CI 与验收状态
+
+`.github/workflows/ci.yml` 监听 push / pull request，Python 3.10 安装 `.[dev]` 后执行 `pip check`、原有完整 pytest 和离线证据审计；另一个任务构建容器并检查 `/health`，最终清理容器。工作流不引用 Qwen Secrets，也不执行付费脚本。
+
+本机基线与工程变更后的测试、全新虚拟环境验证、文件清理发现及阻塞项见 [M5 验收记录](docs/m5-verification.md)。当前机器没有 Docker/gh，GitHub REST 查询返回 403 rate limit exceeded；未推送，因而不能声称新工作流已经通过。提交经你确认并推送后，应在仓库 Actions 页面核对 **该提交 SHA** 的两个任务，而非引用历史绿灯。
+
+完整验收仍包括：实际容器启动、新提交远端 CI、从真实冷克隆测量五分钟运行目标。它们未完成前，M5 保持 PARTIAL。依赖和基础镜像未完全锁定，安装需要网络；未来可根据 CI 证据再锁定验证过的依赖，M5 不引入新依赖管理框架。
+
+## 仓库清理与展示建议
+
+- 两个原有 BM25 JSON 均保留：`data/bm25_baseline_v0.1.json` 是单条检索示例；`results/bm25_baseline_v0.1.json` 是完整基线，两者用途不同。建议单独审阅来源和哈希后决定是否提交，不混入 M5 提交。
+- 根目录的 `tatus` 和 `sification and API error stages` 开头为 Git diff，疑似命令误重定向产物；尚未删除、移动或加入忽略名单，等待用户决定。
+- 忽略环境文件、构建产物与 `work/`；提交时使用明确文件列表，避免 `git add .` 混入未审查文件。
+- 面试讲解可沿“Dataset → Runner → SUT → Evaluator → Report”展开，先解释 Harness 主体，再展示固定 12-case 证据与局限。M3/M4 未完成的研究验收仍由原计划单独跟踪。
 
 ---
 

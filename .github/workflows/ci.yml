@@ -4,21 +4,45 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
-
+    env:
+      RUN_LLM_INTEGRATION: "0"
+      DASHSCOPE_API_KEY: ""
+      DASHSCOPE_BASE_URL: ""
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.10"
-
       - name: Install project
         run: python -m pip install -e ".[dev]"
-
-      - name: Run tests
+      - name: Check dependencies
+        run: python -m pip check
+      - name: Run tests (live integration disabled)
         run: python -m pytest
+      - name: Verify recorded evidence (no API requests)
+        run: python scripts/verify_artifacts.py
+
+  docker-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Build and start API without credentials
+        run: docker compose up --build --wait --wait-timeout 120
+      - name: Check health response
+        run: |
+          python3 -c "import json, urllib.request; r = urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5); assert r.status == 200 and json.load(r) == {'status': 'ok'}"
+      - name: Show logs
+        if: failure()
+        run: docker compose logs
+      - name: Stop containers
+        if: always()
+        run: docker compose down

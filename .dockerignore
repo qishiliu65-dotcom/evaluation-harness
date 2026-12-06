@@ -1,0 +1,12 @@
+# Allowlist: local secrets, Git history, tests, results and scratch files stay out.
+**
+!Dockerfile
+!pyproject.toml
+!README.md
+!src/
+!src/eval_harness/
+!src/eval_harness/*.py
+!data/
+!data/*.jsonl
+!data/rag_docs/
+!data/rag_docs/*.txt
