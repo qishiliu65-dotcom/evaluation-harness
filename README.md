@@ -9,7 +9,7 @@
 - 将 BM25/RAG 和 native tool-calling Agent 作为被测对象，记录结构化实验结果。
 - 使用 pytest、版本化数据集及 SHA-256 保留可追溯的工程证据。
 
-> **项目状态（截至 2026-12-05）**：M0–M2 已完成；M3 已完成 BM25/RAG 基线但原计划的三种检索变体对比尚无完整验收证据；M4 的核心 Agent 工程与真实 12-case 评测已完成，但原计划的 Task Success、延迟/成本和系统性失败分类尚未完成；M5 工程文件与本机离线验收已补齐；Docker 实跑及新提交远端 CI 仍待验证。阶段状态与原计划验收标准分开记录，避免过度声称。
+> **项目状态（截至 2026-12-06）**：M0–M2 已完成；M3 已完成 BM25/RAG 基线但原计划的三种检索变体对比尚无完整验收证据；M4 的核心 Agent 工程与真实 12-case 评测已完成，但原计划的 Task Success、延迟/成本和系统性失败分类尚未完成；M5 工程验收已通过：`fc7273a` 的 CI #23、Docker Smoke、独立 GitHub 冷克隆、离线测试、历史证据复核及真实 `/health` 均为 PASS；环境条件与未完成事项见 [M5 验收记录](docs/m5-verification.md)。阶段状态与原计划验收标准分开记录，避免过度声称。
 
 ## Milestone Overview
 
@@ -20,7 +20,7 @@
 | **M2 · Judge Consistency** | 完成 | LLM-as-a-Judge、Human/Gold/Judge、κ/混淆矩阵/分歧分析、rubric 实验 |
 | **M3 · RAG SUT** | 基线完成；全项待核验 | 文档/Chunk、BM25、RAG Pipeline、Recall@K/MRR；三变体比较未证实 |
 | **M4 · Agent SUT** | 核心实现与基线实验完成；全项待补 | Native Qwen Tool Calling、两种工具、batch metrics、12-case 真实实验 |
-| **M5 · Engineering Completion** | 部分验收 | Docker/Compose 与 CI 配置、PowerShell 运行说明、离线证据校验；容器与远端新 CI 未验收 |
+| **M5 · Engineering Completion** | 工程验收通过（范围见记录） | CI #23 / Docker Smoke、Python 3.10.11 独立冷克隆、187 passed / 1 skipped / 1 warning、历史证据复核、HTTP 健康检查 |
 
 ## Architecture
 
@@ -662,11 +662,13 @@ print(report["summary"])
 
 # Testing
 
-The latest recorded full test run at the M4 submission (`731f683`) produced:
+The recorded M4 submission baseline (`731f683`) produced:
 
 ```text
 184 passed, 1 skipped
 ```
+
+The M5 independent GitHub cold-clone acceptance at `fc7273a` (Python 3.10.11, 2026-12-06) produced **187 passed, 1 skipped, 1 warning**. The warning is a dependency OpenTelemetry deprecation notice; the suite passed. See the [M5 verification record](docs/m5-verification.md) for timing and environment conditions.
 
 The skipped test is the real LLM integration test, disabled by default to avoid unintended API requests. The test suite covers dataset loading, evaluation and reporting, Judge agreement analysis, retrieval metrics / RAG workflow, Agent pipeline and its edge cases, Agent metrics, batch evaluation and result persistence.
 
@@ -676,7 +678,7 @@ Run from the project root in a working development environment:
 python -m pytest
 ```
 
-The CI workflow runs the offline suite and evidence audit on push / pull request, with a separate Docker health smoke job. Local verification does not establish remote CI success; see M5 verification limits below.
+The CI workflow runs the offline suite and evidence audit on push / pull request, with a separate Docker health smoke job. [CI #23](https://github.com/qishiliu65-dotcom/evaluation-harness/actions/runs/47603962899) passed both jobs at `fc7273a`; the independent Windows cold-clone acceptance also passed. These results cover that commit and the recorded environments.
 
 # Limitations
 
@@ -684,11 +686,11 @@ The CI workflow runs the offline suite and evidence audit on push / pull request
 - **M2:** The v0.2 boundary dataset has only 12 cases; both rubrics use one underlying model. Some Human labels were AI-assisted and human-reviewed rather than fully independent; the label space is binary, and there is no large-scale inter-rater study.
 - **M3:** The reported 12-case Recall@3/MRR@3 measure retrieval only. A fully documented BM25/dense/hybrid comparison and answer-groundedness evaluation are not yet established.
 - **M4:** The 12-case baseline is mainly explicit tool-use instruction following. It does not assess independent answer correctness, autonomous planning, repeated-run variance, or full cost/latency/failure-taxonomy targets. Application-level retry and timeout management are not claimed.
-- **Engineering:** Local clean-venv installation is distinct from a measured fresh-clone five-minute acceptance. Docker startup and a fresh remote CI run are still unverified. Dependencies and the base-image tag are not fully locked, so installations may evolve over time.
+- **Engineering:** CI #23 and its Docker Smoke passed on the GitHub Actions Ubuntu runner. An independent Windows GitHub clone with a new Python 3.10.11 venv reached a healthy API in 126.49 seconds using the default pip cache. This is not a cache-free or cross-platform timing guarantee; dependencies and the base-image tag are not fully locked. Local Windows Docker startup was not retested.
 
 # M5｜Engineering Completion
 
-M5 只补工程入口、运行说明与证据检查，不增加评测算法，不重构 Harness 或 SUT。当前状态为 **PARTIAL**：本机离线测试可以验收；Docker 运行和新提交远端 CI 尚无成功证据。
+M5 只补工程入口、运行说明与证据检查，不增加评测算法，不重构 Harness 或 SUT。当前约定范围的工程验收为 **PASS**：CI #23（含 Docker Smoke）、独立冷克隆安装、离线测试、历史结果校验及真实 HTTP 健康检查均已通过。该结论不扩展 M3/M4 的研究评测范围；详见 [M5 验收记录](docs/m5-verification.md)。
 
 ## 架构与数据流
 
@@ -752,7 +754,7 @@ docker compose down
 
 也可以前台方式执行 `docker compose up --build`，另开窗口检查健康。镜像以非 root 用户运行，入口为 `python -m uvicorn eval_harness.api:app --host 0.0.0.0 --port 8000`。Compose 只绑定主机 `127.0.0.1:8000`；Docker HEALTHCHECK 校验 HTTP 200 与 JSON。`.dockerignore` 使用允许列表，排除本机环境、Key、Git 历史、结果及异常文件；镜像仅包含运行源码与数据。
 
-Key 不作为 build argument、Dockerfile ENV 或代码常量。需要付费模型功能时，仅在你决定执行后，通过当前进程的 `DASHSCOPE_API_KEY` 和 `DASHSCOPE_BASE_URL` 环境变量注入；Compose 转发这两个变量。无凭据即可启动 `/health`。不要提交 Key，也不要分享含凭据的 Compose 展开配置。本机缺少 Docker，以上容器命令尚未实跑通过。
+Key 不作为 build argument、Dockerfile ENV 或代码常量。需要付费模型功能时，仅在你决定执行后，通过当前进程的 `DASHSCOPE_API_KEY` 和 `DASHSCOPE_BASE_URL` 环境变量注入；Compose 转发这两个变量。无凭据即可启动 `/health`。不要提交 Key，也不要分享含凭据的 Compose 展开配置。[CI #23 的 Docker Smoke](https://github.com/qishiliu65-dotcom/evaluation-harness/actions/runs/47603962899/job/145938257303) 已在 GitHub Actions Ubuntu runner 实际构建、启动并通过健康检查；本次没有在 Windows 本机重新运行 Docker。上面的 `docker version`、配置检查和日志查看命令作为本地运行指引，未逐条在本机验收。
 
 ## 离线检查已有实验与 SHA-256
 
@@ -800,9 +802,9 @@ M5 没有运行收费实验。以下命令只供明确决定付费重跑后使�
 
 `.github/workflows/ci.yml` 监听 push / pull request，Python 3.10 安装 `.[dev]` 后执行 `pip check`、原有完整 pytest 和离线证据审计；另一个任务构建容器并检查 `/health`，最终清理容器。工作流不引用 Qwen Secrets，也不执行付费脚本。
 
-本机基线与工程变更后的测试、全新虚拟环境验证、文件清理发现及阻塞项见 [M5 验收记录](docs/m5-verification.md)。当前机器没有 Docker/gh，GitHub REST 查询返回 403 rate limit exceeded；未推送，因而不能声称新工作流已经通过。提交经你确认并推送后，应在仓库 Actions 页面核对 **该提交 SHA** 的两个任务，而非引用历史绿灯。
+[CI #23](https://github.com/qishiliu65-dotcom/evaluation-harness/actions/runs/47603962899) 对应提交 `fc7273ab70bdba5685fe2ba07a2d75f067c2b670`，`test` 和 `docker-smoke` 均为 success，已通过 GitHub API 核对。独立 GitHub 冷克隆使用 Python 3.10.11 新建 `.venv`，按上述 README 命令完成安装、`187 passed / 1 skipped / 1 warning`、历史证据复核，以及真实 `/health` HTTP 200。克隆至健康检查为 **126.49 秒**，使用默认 pip 下载缓存。原始验收时间、环境条件和剩余事项汇总于 [M5 验收记录](docs/m5-verification.md)。
 
-完整验收仍包括：实际容器启动、新提交远端 CI、从真实冷克隆测量五分钟运行目标。它们未完成前，M5 保持 PARTIAL。依赖和基础镜像未完全锁定，安装需要网络；未来可根据 CI 证据再锁定验证过的依赖，M5 不引入新依赖管理框架。
+本次工程结论只覆盖已记录的提交、运行环境和小规模历史数据集。126.49 秒包含克隆、安装、测试、证据校验、服务启动及检查间隔，不保证无缓存下载或其他机器也在五分钟内完成。依赖和基础镜像未完全锁定，安装需要网络；Windows 本机 Docker、跨平台耗时和未来提交的 CI 仍需按各自环境重新验证。M3/M4 的未完成研究指标、依赖弃用警告及原有待审查文件继续单独记录，不计为已完成。
 
 ## 仓库清理与展示建议
 
