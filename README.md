@@ -134,10 +134,3 @@ compose.yaml
 
 - [GitHub Actions CI #23](https://github.com/qishiliu65-dotcom/evaluation-harness/actions/runs/47603962899)：离线测试、历史证据校验与 Docker Smoke 均通过（提交 `fc7273a`）。
 - [Engineering verification](docs/m5-verification.md)：Python 3.10.11 全新环境、独立 GitHub 克隆、187 项通过测试与真实 HTTP 健康检查记录。
-
-## Limitations
-
-- 实验样本较小，结论仅适用于当前数据集、模型和评分规则；部分 Human 标签为 AI 辅助、人工复核，非完全独立标注。
-- RAG 实验仅验证检索基线，未建立 BM25/dense/hybrid 完整对比及独立的生成质量评测。
-- Agent 为单轮工具调用流程，数据集主要使用显式工具指令；最终答案、通用任务成功率、成本与延迟未独立评测，不应将工具指标解释为自主规划能力或 Task Success。
-- 历史结果可核查，不意味着随机模型重新运行时会产生相同输出；依赖未完全锁定，冷克隆耗时受机器、网络及缓存影响。
