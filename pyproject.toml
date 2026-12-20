@@ -42,6 +42,9 @@ dependencies = [
     # Web API 框架。
     "fastapi",
 
+    # Claims extraction and evidence schemas use Pydantic v2 validators.
+    "pydantic>=2",
+
     # ASGI Web Server。
     "uvicorn",
 

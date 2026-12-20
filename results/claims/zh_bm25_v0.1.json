@@ -1,0 +1,1875 @@
+{
+  "experiment": "M6.7 Chinese BM25 v0.1",
+  "rank_bm25_version": "0.2.2",
+  "top_k": 3,
+  "inputs_sha256": {
+    "data/claims/zh_rules_v0.1.json": "d33531d9c85554b5ee77b799cecb002303fdde88de4c2fe49fff42232a72aa55",
+    "data/claims/zh_retrieval_cases_v0.1.jsonl": "6461362bdefec88791d5bfff567762026e746829a8975a176415691b30f9d6fc"
+  },
+  "evaluation": {
+    "raw": "原检索器完整排序，含零分项；同分按输入顺序。",
+    "positive_only": "只保留 BM25 分数大于 0 的条款，同分按输入顺序。",
+    "metrics": "有对应规则的问题计算平均 Recall@1、Recall@3、MRR@3 和全排名 MRR。",
+    "abstention": "无对应规则的问题单独计数；没有返回正分条款才算正确。"
+  },
+  "rules": {
+    "ZH-R1": "住院申请需提供出院记录。",
+    "ZH-R2": "意外申请需提供事故说明。",
+    "ZH-R3": "重复提交的票据交人工复核。",
+    "ZH-R4": "门诊申请需提供费用明细。"
+  },
+  "runs": [
+    {
+      "mode": "regex",
+      "rule_order": [
+        "ZH-R1",
+        "ZH-R2",
+        "ZH-R3",
+        "ZH-R4"
+      ],
+      "rule_tokens": {
+        "ZH-R1": [
+          "住院申请需提供出院记录"
+        ],
+        "ZH-R2": [
+          "意外申请需提供事故说明"
+        ],
+        "ZH-R3": [
+          "重复提交的票据交人工复核"
+        ],
+        "ZH-R4": [
+          "门诊申请需提供费用明细"
+        ]
+      },
+      "summary": {
+        "relevant_count": 9,
+        "unrelated_count": 3,
+        "all_zero_count": 12,
+        "correct_abstentions": 3,
+        "raw": {
+          "recall_at_1": 0.2222222222222222,
+          "recall_at_3": 0.7777777777777778,
+          "mrr_at_3": 0.4444444444444444,
+          "mrr": 0.5
+        },
+        "positive_only": {
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "mrr_at_3": 0.0,
+          "mrr": 0.0
+        }
+      },
+      "queries": [
+        {
+          "id": "direct-1",
+          "query": "门诊缺少费用明细怎么办？",
+          "tokens": [
+            "门诊缺少费用明细怎么办"
+          ],
+          "relevant_ids": [
+            "ZH-R4"
+          ],
+          "raw_ranking": [
+            "ZH-R1",
+            "ZH-R2",
+            "ZH-R3",
+            "ZH-R4"
+          ],
+          "scores": {
+            "ZH-R1": 0.0,
+            "ZH-R2": 0.0,
+            "ZH-R3": 0.0,
+            "ZH-R4": 0.0
+          },
+          "all_zero": true,
+          "positive_top_tie": false,
+          "positive_ranking": [],
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "rr_at_3": 0
+        },
+        {
+          "id": "direct-2",
+          "query": "住院理赔要提交哪些出院材料？",
+          "tokens": [
+            "住院理赔要提交哪些出院材料"
+          ],
+          "relevant_ids": [
+            "ZH-R1"
+          ],
+          "raw_ranking": [
+            "ZH-R1",
+            "ZH-R2",
+            "ZH-R3",
+            "ZH-R4"
+          ],
+          "scores": {
+            "ZH-R1": 0.0,
+            "ZH-R2": 0.0,
+            "ZH-R3": 0.0,
+            "ZH-R4": 0.0
+          },
+          "all_zero": true,
+          "positive_top_tie": false,
+          "positive_ranking": [],
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "rr_at_3": 0
+        },
+        {
+          "id": "direct-3",
+          "query": "意外受伤需要提交事故说明吗？",
+          "tokens": [
+            "意外受伤需要提交事故说明吗"
+          ],
+          "relevant_ids": [
+            "ZH-R2"
+          ],
+          "raw_ranking": [
+            "ZH-R1",
+            "ZH-R2",
+            "ZH-R3",
+            "ZH-R4"
+          ],
+          "scores": {
+            "ZH-R1": 0.0,
+            "ZH-R2": 0.0,
+            "ZH-R3": 0.0,
+            "ZH-R4": 0.0
+          },
+          "all_zero": true,
+          "positive_top_tie": false,
+          "positive_ranking": [],
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "rr_at_3": 0
+        },
+        {
+          "id": "direct-4",
+          "query": "同一张票据重复提交后怎么处理？",
+          "tokens": [
+            "同一张票据重复提交后怎么处理"
+          ],
+          "relevant_ids": [
+            "ZH-R3"
+          ],
+          "raw_ranking": [
+            "ZH-R1",
+            "ZH-R2",
+            "ZH-R3",
+            "ZH-R4"
+          ],
+          "scores": {
+            "ZH-R1": 0.0,
+            "ZH-R2": 0.0,
+            "ZH-R3": 0.0,
+            "ZH-R4": 0.0
+          },
+          "all_zero": true,
+          "positive_top_tie": false,
+          "positive_ranking": [],
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "rr_at_3": 0
+        },
+        {
+          "id": "paraphrase-1",
+          "query": "普通门诊报销要附收费清单吗？",
+          "tokens": [
+            "普通门诊报销要附收费清单吗"
+          ],
+          "relevant_ids": [
+            "ZH-R4"
+          ],
+          "raw_ranking": [
+            "ZH-R1",
+            "ZH-R2",
+            "ZH-R3",
+            "ZH-R4"
+          ],
+          "scores": {
+            "ZH-R1": 0.0,
+            "ZH-R2": 0.0,
+            "ZH-R3": 0.0,
+            "ZH-R4": 0.0
+          },
+          "all_zero": true,
+          "positive_top_tie": false,
+          "positive_ranking": [],
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "rr_at_3": 0
+        },
+        {
+          "id": "paraphrase-2",
+          "query": "在病房治疗后办了离院手续，报销要附什么资料？",
+          "tokens": [
+            "在病房治疗后办了离院手续",
+            "报销要附什么资料"
+          ],
+          "relevant_ids": [
+            "ZH-R1"
+          ],
+          "raw_ranking": [
+            "ZH-R1",
+            "ZH-R2",
+            "ZH-R3",
+            "ZH-R4"
+          ],
+          "scores": {
+            "ZH-R1": 0.0,
+            "ZH-R2": 0.0,
+            "ZH-R3": 0.0,
+            "ZH-R4": 0.0
+          },
+          "all_zero": true,
+          "positive_top_tie": false,
+          "positive_ranking": [],
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "rr_at_3": 0
+        },
+        {
+          "id": "paraphrase-3",
+          "query": "因突发外伤申请理赔，要写清事发经过吗？",
+          "tokens": [
+            "因突发外伤申请理赔",
+            "要写清事发经过吗"
+          ],
+          "relevant_ids": [
+            "ZH-R2"
+          ],
+          "raw_ranking": [
+            "ZH-R1",
+            "ZH-R2",
+            "ZH-R3",
+            "ZH-R4"
+          ],
+          "scores": {
+            "ZH-R1": 0.0,
+            "ZH-R2": 0.0,
+            "ZH-R3": 0.0,
+            "ZH-R4": 0.0
+          },
+          "all_zero": true,
+          "positive_top_tie": false,
+          "positive_ranking": [],
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "rr_at_3": 0
+        },
+        {
+          "id": "paraphrase-4",
+          "query": "一张票据上传了两遍，需要谁核对？",
+          "tokens": [
+            "一张票据上传了两遍",
+            "需要谁核对"
+          ],
+          "relevant_ids": [
+            "ZH-R3"
+          ],
+          "raw_ranking": [
+            "ZH-R1",
+            "ZH-R2",
+            "ZH-R3",
+            "ZH-R4"
+          ],
+          "scores": {
+            "ZH-R1": 0.0,
+            "ZH-R2": 0.0,
+            "ZH-R3": 0.0,
+            "ZH-R4": 0.0
+          },
+          "all_zero": true,
+          "positive_top_tie": false,
+          "positive_ranking": [],
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "rr_at_3": 0
+        },
+        {
+          "id": "mixed-1",
+          "query": "门诊的票据传了两遍，应该由谁核对？",
+          "tokens": [
+            "门诊的票据传了两遍",
+            "应该由谁核对"
+          ],
+          "relevant_ids": [
+            "ZH-R3"
+          ],
+          "raw_ranking": [
+            "ZH-R1",
+            "ZH-R2",
+            "ZH-R3",
+            "ZH-R4"
+          ],
+          "scores": {
+            "ZH-R1": 0.0,
+            "ZH-R2": 0.0,
+            "ZH-R3": 0.0,
+            "ZH-R4": 0.0
+          },
+          "all_zero": true,
+          "positive_top_tie": false,
+          "positive_ranking": [],
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "rr_at_3": 0
+        },
+        {
+          "id": "unrelated-1",
+          "query": "今天上海天气怎么样？",
+          "tokens": [
+            "今天上海天气怎么样"
+          ],
+          "relevant_ids": [],
+          "raw_ranking": [
+            "ZH-R1",
+            "ZH-R2",
+            "ZH-R3",
+            "ZH-R4"
+          ],
+          "scores": {
+            "ZH-R1": 0.0,
+            "ZH-R2": 0.0,
+            "ZH-R3": 0.0,
+            "ZH-R4": 0.0
+          },
+          "all_zero": true,
+          "positive_top_tie": false,
+          "positive_ranking": [],
+          "correct_abstention": true
+        },
+        {
+          "id": "unrelated-2",
+          "query": "如何修改账户密码？",
+          "tokens": [
+            "如何修改账户密码"
+          ],
+          "relevant_ids": [],
+          "raw_ranking": [
+            "ZH-R1",
+            "ZH-R2",
+            "ZH-R3",
+            "ZH-R4"
+          ],
+          "scores": {
+            "ZH-R1": 0.0,
+            "ZH-R2": 0.0,
+            "ZH-R3": 0.0,
+            "ZH-R4": 0.0
+          },
+          "all_zero": true,
+          "positive_top_tie": false,
+          "positive_ranking": [],
+          "correct_abstention": true
+        },
+        {
+          "id": "unrelated-3",
+          "query": "门诊挂号时间是几点？",
+          "tokens": [
+            "门诊挂号时间是几点"
+          ],
+          "relevant_ids": [],
+          "raw_ranking": [
+            "ZH-R1",
+            "ZH-R2",
+            "ZH-R3",
+            "ZH-R4"
+          ],
+          "scores": {
+            "ZH-R1": 0.0,
+            "ZH-R2": 0.0,
+            "ZH-R3": 0.0,
+            "ZH-R4": 0.0
+          },
+          "all_zero": true,
+          "positive_top_tie": false,
+          "positive_ranking": [],
+          "correct_abstention": true
+        }
+      ]
+    },
+    {
+      "mode": "bigram",
+      "rule_order": [
+        "ZH-R1",
+        "ZH-R2",
+        "ZH-R3",
+        "ZH-R4"
+      ],
+      "rule_tokens": {
+        "ZH-R1": [
+          "住院",
+          "院申",
+          "申请",
+          "请需",
+          "需提",
+          "提供",
+          "供出",
+          "出院",
+          "院记",
+          "记录"
+        ],
+        "ZH-R2": [
+          "意外",
+          "外申",
+          "申请",
+          "请需",
+          "需提",
+          "提供",
+          "供事",
+          "事故",
+          "故说",
+          "说明"
+        ],
+        "ZH-R3": [
+          "重复",
+          "复提",
+          "提交",
+          "交的",
+          "的票",
+          "票据",
+          "据交",
+          "交人",
+          "人工",
+          "工复",
+          "复核"
+        ],
+        "ZH-R4": [
+          "门诊",
+          "诊申",
+          "申请",
+          "请需",
+          "需提",
+          "提供",
+          "供费",
+          "费用",
+          "用明",
+          "明细"
+        ]
+      },
+      "summary": {
+        "relevant_count": 9,
+        "unrelated_count": 3,
+        "all_zero_count": 3,
+        "correct_abstentions": 2,
+        "raw": {
+          "recall_at_1": 0.8888888888888888,
+          "recall_at_3": 1.0,
+          "mrr_at_3": 0.9444444444444444,
+          "mrr": 0.9444444444444444
+        },
+        "positive_only": {
+          "recall_at_1": 0.7777777777777778,
+          "recall_at_3": 0.8888888888888888,
+          "mrr_at_3": 0.8333333333333334,
+          "mrr": 0.8333333333333334
+        }
+      },
+      "queries": [
+        {
+          "id": "direct-1",
+          "query": "门诊缺少费用明细怎么办？",
+          "tokens": [
+            "门诊",
+            "诊缺",
+            "缺少",
+            "少费",
+            "费用",
+            "用明",
+            "明细",
+            "细怎",
+            "怎么",
+            "么办"
+          ],
+          "relevant_ids": [
+            "ZH-R4"
+          ],
+          "raw_ranking": [
+            "ZH-R4",
+            "ZH-R1",
+            "ZH-R2",
+            "ZH-R3"
+          ],
+          "scores": {
+            "ZH-R4": 3.4268026905918965,
+            "ZH-R1": 0.0,
+            "ZH-R2": 0.0,
+            "ZH-R3": 0.0
+          },
+          "all_zero": false,
+          "positive_top_tie": false,
+          "positive_ranking": [
+            "ZH-R4"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "rr_at_3": 1.0
+        },
+        {
+          "id": "direct-2",
+          "query": "住院理赔要提交哪些出院材料？",
+          "tokens": [
+            "住院",
+            "院理",
+            "理赔",
+            "赔要",
+            "要提",
+            "提交",
+            "交哪",
+            "哪些",
+            "些出",
+            "出院",
+            "院材",
+            "材料"
+          ],
+          "relevant_ids": [
+            "ZH-R1"
+          ],
+          "raw_ranking": [
+            "ZH-R1",
+            "ZH-R3",
+            "ZH-R2",
+            "ZH-R4"
+          ],
+          "scores": {
+            "ZH-R1": 1.7134013452959482,
+            "ZH-R3": 0.8202883654279893,
+            "ZH-R2": 0.0,
+            "ZH-R4": 0.0
+          },
+          "all_zero": false,
+          "positive_top_tie": false,
+          "positive_ranking": [
+            "ZH-R1",
+            "ZH-R3"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "rr_at_3": 1.0
+        },
+        {
+          "id": "direct-3",
+          "query": "意外受伤需要提交事故说明吗？",
+          "tokens": [
+            "意外",
+            "外受",
+            "受伤",
+            "伤需",
+            "需要",
+            "要提",
+            "提交",
+            "交事",
+            "事故",
+            "故说",
+            "说明",
+            "明吗"
+          ],
+          "relevant_ids": [
+            "ZH-R2"
+          ],
+          "raw_ranking": [
+            "ZH-R2",
+            "ZH-R3",
+            "ZH-R1",
+            "ZH-R4"
+          ],
+          "scores": {
+            "ZH-R2": 3.4268026905918965,
+            "ZH-R3": 0.8202883654279893,
+            "ZH-R1": 0.0,
+            "ZH-R4": 0.0
+          },
+          "all_zero": false,
+          "positive_top_tie": false,
+          "positive_ranking": [
+            "ZH-R2",
+            "ZH-R3"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "rr_at_3": 1.0
+        },
+        {
+          "id": "direct-4",
+          "query": "同一张票据重复提交后怎么处理？",
+          "tokens": [
+            "同一",
+            "一张",
+            "张票",
+            "票据",
+            "据重",
+            "重复",
+            "复提",
+            "提交",
+            "交后",
+            "后怎",
+            "怎么",
+            "么处",
+            "处理"
+          ],
+          "relevant_ids": [
+            "ZH-R3"
+          ],
+          "raw_ranking": [
+            "ZH-R3",
+            "ZH-R1",
+            "ZH-R2",
+            "ZH-R4"
+          ],
+          "scores": {
+            "ZH-R3": 3.2811534617119573,
+            "ZH-R1": 0.0,
+            "ZH-R2": 0.0,
+            "ZH-R4": 0.0
+          },
+          "all_zero": false,
+          "positive_top_tie": false,
+          "positive_ranking": [
+            "ZH-R3"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "rr_at_3": 1.0
+        },
+        {
+          "id": "paraphrase-1",
+          "query": "普通门诊报销要附收费清单吗？",
+          "tokens": [
+            "普通",
+            "通门",
+            "门诊",
+            "诊报",
+            "报销",
+            "销要",
+            "要附",
+            "附收",
+            "收费",
+            "费清",
+            "清单",
+            "单吗"
+          ],
+          "relevant_ids": [
+            "ZH-R4"
+          ],
+          "raw_ranking": [
+            "ZH-R4",
+            "ZH-R1",
+            "ZH-R2",
+            "ZH-R3"
+          ],
+          "scores": {
+            "ZH-R4": 0.8567006726479741,
+            "ZH-R1": 0.0,
+            "ZH-R2": 0.0,
+            "ZH-R3": 0.0
+          },
+          "all_zero": false,
+          "positive_top_tie": false,
+          "positive_ranking": [
+            "ZH-R4"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "rr_at_3": 1.0
+        },
+        {
+          "id": "paraphrase-2",
+          "query": "在病房治疗后办了离院手续，报销要附什么资料？",
+          "tokens": [
+            "在病",
+            "病房",
+            "房治",
+            "治疗",
+            "疗后",
+            "后办",
+            "办了",
+            "了离",
+            "离院",
+            "院手",
+            "手续",
+            "报销",
+            "销要",
+            "要附",
+            "附什",
+            "什么",
+            "么资",
+            "资料"
+          ],
+          "relevant_ids": [
+            "ZH-R1"
+          ],
+          "raw_ranking": [
+            "ZH-R1",
+            "ZH-R2",
+            "ZH-R3",
+            "ZH-R4"
+          ],
+          "scores": {
+            "ZH-R1": 0.0,
+            "ZH-R2": 0.0,
+            "ZH-R3": 0.0,
+            "ZH-R4": 0.0
+          },
+          "all_zero": true,
+          "positive_top_tie": false,
+          "positive_ranking": [],
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "rr_at_3": 0
+        },
+        {
+          "id": "paraphrase-3",
+          "query": "因突发外伤申请理赔，要写清事发经过吗？",
+          "tokens": [
+            "因突",
+            "突发",
+            "发外",
+            "外伤",
+            "伤申",
+            "申请",
+            "请理",
+            "理赔",
+            "要写",
+            "写清",
+            "清事",
+            "事发",
+            "发经",
+            "经过",
+            "过吗"
+          ],
+          "relevant_ids": [
+            "ZH-R2"
+          ],
+          "raw_ranking": [
+            "ZH-R1",
+            "ZH-R2",
+            "ZH-R4",
+            "ZH-R3"
+          ],
+          "scores": {
+            "ZH-R1": 0.1622539152742376,
+            "ZH-R2": 0.1622539152742376,
+            "ZH-R4": 0.1622539152742376,
+            "ZH-R3": 0.0
+          },
+          "all_zero": false,
+          "positive_top_tie": true,
+          "positive_ranking": [
+            "ZH-R1",
+            "ZH-R2",
+            "ZH-R4"
+          ],
+          "recall_at_1": 0.0,
+          "recall_at_3": 1.0,
+          "rr_at_3": 0.5
+        },
+        {
+          "id": "paraphrase-4",
+          "query": "一张票据上传了两遍，需要谁核对？",
+          "tokens": [
+            "一张",
+            "张票",
+            "票据",
+            "据上",
+            "上传",
+            "传了",
+            "了两",
+            "两遍",
+            "需要",
+            "要谁",
+            "谁核",
+            "核对"
+          ],
+          "relevant_ids": [
+            "ZH-R3"
+          ],
+          "raw_ranking": [
+            "ZH-R3",
+            "ZH-R1",
+            "ZH-R2",
+            "ZH-R4"
+          ],
+          "scores": {
+            "ZH-R3": 0.8202883654279893,
+            "ZH-R1": 0.0,
+            "ZH-R2": 0.0,
+            "ZH-R4": 0.0
+          },
+          "all_zero": false,
+          "positive_top_tie": false,
+          "positive_ranking": [
+            "ZH-R3"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "rr_at_3": 1.0
+        },
+        {
+          "id": "mixed-1",
+          "query": "门诊的票据传了两遍，应该由谁核对？",
+          "tokens": [
+            "门诊",
+            "诊的",
+            "的票",
+            "票据",
+            "据传",
+            "传了",
+            "了两",
+            "两遍",
+            "应该",
+            "该由",
+            "由谁",
+            "谁核",
+            "核对"
+          ],
+          "relevant_ids": [
+            "ZH-R3"
+          ],
+          "raw_ranking": [
+            "ZH-R3",
+            "ZH-R4",
+            "ZH-R1",
+            "ZH-R2"
+          ],
+          "scores": {
+            "ZH-R3": 1.6405767308559787,
+            "ZH-R4": 0.8567006726479741,
+            "ZH-R1": 0.0,
+            "ZH-R2": 0.0
+          },
+          "all_zero": false,
+          "positive_top_tie": false,
+          "positive_ranking": [
+            "ZH-R3",
+            "ZH-R4"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "rr_at_3": 1.0
+        },
+        {
+          "id": "unrelated-1",
+          "query": "今天上海天气怎么样？",
+          "tokens": [
+            "今天",
+            "天上",
+            "上海",
+            "海天",
+            "天气",
+            "气怎",
+            "怎么",
+            "么样"
+          ],
+          "relevant_ids": [],
+          "raw_ranking": [
+            "ZH-R1",
+            "ZH-R2",
+            "ZH-R3",
+            "ZH-R4"
+          ],
+          "scores": {
+            "ZH-R1": 0.0,
+            "ZH-R2": 0.0,
+            "ZH-R3": 0.0,
+            "ZH-R4": 0.0
+          },
+          "all_zero": true,
+          "positive_top_tie": false,
+          "positive_ranking": [],
+          "correct_abstention": true
+        },
+        {
+          "id": "unrelated-2",
+          "query": "如何修改账户密码？",
+          "tokens": [
+            "如何",
+            "何修",
+            "修改",
+            "改账",
+            "账户",
+            "户密",
+            "密码"
+          ],
+          "relevant_ids": [],
+          "raw_ranking": [
+            "ZH-R1",
+            "ZH-R2",
+            "ZH-R3",
+            "ZH-R4"
+          ],
+          "scores": {
+            "ZH-R1": 0.0,
+            "ZH-R2": 0.0,
+            "ZH-R3": 0.0,
+            "ZH-R4": 0.0
+          },
+          "all_zero": true,
+          "positive_top_tie": false,
+          "positive_ranking": [],
+          "correct_abstention": true
+        },
+        {
+          "id": "unrelated-3",
+          "query": "门诊挂号时间是几点？",
+          "tokens": [
+            "门诊",
+            "诊挂",
+            "挂号",
+            "号时",
+            "时间",
+            "间是",
+            "是几",
+            "几点"
+          ],
+          "relevant_ids": [],
+          "raw_ranking": [
+            "ZH-R4",
+            "ZH-R1",
+            "ZH-R2",
+            "ZH-R3"
+          ],
+          "scores": {
+            "ZH-R4": 0.8567006726479741,
+            "ZH-R1": 0.0,
+            "ZH-R2": 0.0,
+            "ZH-R3": 0.0
+          },
+          "all_zero": false,
+          "positive_top_tie": false,
+          "positive_ranking": [
+            "ZH-R4"
+          ],
+          "correct_abstention": false
+        }
+      ]
+    },
+    {
+      "mode": "regex",
+      "rule_order": [
+        "ZH-R4",
+        "ZH-R3",
+        "ZH-R2",
+        "ZH-R1"
+      ],
+      "rule_tokens": {
+        "ZH-R4": [
+          "门诊申请需提供费用明细"
+        ],
+        "ZH-R3": [
+          "重复提交的票据交人工复核"
+        ],
+        "ZH-R2": [
+          "意外申请需提供事故说明"
+        ],
+        "ZH-R1": [
+          "住院申请需提供出院记录"
+        ]
+      },
+      "summary": {
+        "relevant_count": 9,
+        "unrelated_count": 3,
+        "all_zero_count": 12,
+        "correct_abstentions": 3,
+        "raw": {
+          "recall_at_1": 0.2222222222222222,
+          "recall_at_3": 0.7777777777777778,
+          "mrr_at_3": 0.4629629629629629,
+          "mrr": 0.5185185185185185
+        },
+        "positive_only": {
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "mrr_at_3": 0.0,
+          "mrr": 0.0
+        }
+      },
+      "queries": [
+        {
+          "id": "direct-1",
+          "query": "门诊缺少费用明细怎么办？",
+          "tokens": [
+            "门诊缺少费用明细怎么办"
+          ],
+          "relevant_ids": [
+            "ZH-R4"
+          ],
+          "raw_ranking": [
+            "ZH-R4",
+            "ZH-R3",
+            "ZH-R2",
+            "ZH-R1"
+          ],
+          "scores": {
+            "ZH-R4": 0.0,
+            "ZH-R3": 0.0,
+            "ZH-R2": 0.0,
+            "ZH-R1": 0.0
+          },
+          "all_zero": true,
+          "positive_top_tie": false,
+          "positive_ranking": [],
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "rr_at_3": 0
+        },
+        {
+          "id": "direct-2",
+          "query": "住院理赔要提交哪些出院材料？",
+          "tokens": [
+            "住院理赔要提交哪些出院材料"
+          ],
+          "relevant_ids": [
+            "ZH-R1"
+          ],
+          "raw_ranking": [
+            "ZH-R4",
+            "ZH-R3",
+            "ZH-R2",
+            "ZH-R1"
+          ],
+          "scores": {
+            "ZH-R4": 0.0,
+            "ZH-R3": 0.0,
+            "ZH-R2": 0.0,
+            "ZH-R1": 0.0
+          },
+          "all_zero": true,
+          "positive_top_tie": false,
+          "positive_ranking": [],
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "rr_at_3": 0
+        },
+        {
+          "id": "direct-3",
+          "query": "意外受伤需要提交事故说明吗？",
+          "tokens": [
+            "意外受伤需要提交事故说明吗"
+          ],
+          "relevant_ids": [
+            "ZH-R2"
+          ],
+          "raw_ranking": [
+            "ZH-R4",
+            "ZH-R3",
+            "ZH-R2",
+            "ZH-R1"
+          ],
+          "scores": {
+            "ZH-R4": 0.0,
+            "ZH-R3": 0.0,
+            "ZH-R2": 0.0,
+            "ZH-R1": 0.0
+          },
+          "all_zero": true,
+          "positive_top_tie": false,
+          "positive_ranking": [],
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "rr_at_3": 0
+        },
+        {
+          "id": "direct-4",
+          "query": "同一张票据重复提交后怎么处理？",
+          "tokens": [
+            "同一张票据重复提交后怎么处理"
+          ],
+          "relevant_ids": [
+            "ZH-R3"
+          ],
+          "raw_ranking": [
+            "ZH-R4",
+            "ZH-R3",
+            "ZH-R2",
+            "ZH-R1"
+          ],
+          "scores": {
+            "ZH-R4": 0.0,
+            "ZH-R3": 0.0,
+            "ZH-R2": 0.0,
+            "ZH-R1": 0.0
+          },
+          "all_zero": true,
+          "positive_top_tie": false,
+          "positive_ranking": [],
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "rr_at_3": 0
+        },
+        {
+          "id": "paraphrase-1",
+          "query": "普通门诊报销要附收费清单吗？",
+          "tokens": [
+            "普通门诊报销要附收费清单吗"
+          ],
+          "relevant_ids": [
+            "ZH-R4"
+          ],
+          "raw_ranking": [
+            "ZH-R4",
+            "ZH-R3",
+            "ZH-R2",
+            "ZH-R1"
+          ],
+          "scores": {
+            "ZH-R4": 0.0,
+            "ZH-R3": 0.0,
+            "ZH-R2": 0.0,
+            "ZH-R1": 0.0
+          },
+          "all_zero": true,
+          "positive_top_tie": false,
+          "positive_ranking": [],
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "rr_at_3": 0
+        },
+        {
+          "id": "paraphrase-2",
+          "query": "在病房治疗后办了离院手续，报销要附什么资料？",
+          "tokens": [
+            "在病房治疗后办了离院手续",
+            "报销要附什么资料"
+          ],
+          "relevant_ids": [
+            "ZH-R1"
+          ],
+          "raw_ranking": [
+            "ZH-R4",
+            "ZH-R3",
+            "ZH-R2",
+            "ZH-R1"
+          ],
+          "scores": {
+            "ZH-R4": 0.0,
+            "ZH-R3": 0.0,
+            "ZH-R2": 0.0,
+            "ZH-R1": 0.0
+          },
+          "all_zero": true,
+          "positive_top_tie": false,
+          "positive_ranking": [],
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "rr_at_3": 0
+        },
+        {
+          "id": "paraphrase-3",
+          "query": "因突发外伤申请理赔，要写清事发经过吗？",
+          "tokens": [
+            "因突发外伤申请理赔",
+            "要写清事发经过吗"
+          ],
+          "relevant_ids": [
+            "ZH-R2"
+          ],
+          "raw_ranking": [
+            "ZH-R4",
+            "ZH-R3",
+            "ZH-R2",
+            "ZH-R1"
+          ],
+          "scores": {
+            "ZH-R4": 0.0,
+            "ZH-R3": 0.0,
+            "ZH-R2": 0.0,
+            "ZH-R1": 0.0
+          },
+          "all_zero": true,
+          "positive_top_tie": false,
+          "positive_ranking": [],
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "rr_at_3": 0
+        },
+        {
+          "id": "paraphrase-4",
+          "query": "一张票据上传了两遍，需要谁核对？",
+          "tokens": [
+            "一张票据上传了两遍",
+            "需要谁核对"
+          ],
+          "relevant_ids": [
+            "ZH-R3"
+          ],
+          "raw_ranking": [
+            "ZH-R4",
+            "ZH-R3",
+            "ZH-R2",
+            "ZH-R1"
+          ],
+          "scores": {
+            "ZH-R4": 0.0,
+            "ZH-R3": 0.0,
+            "ZH-R2": 0.0,
+            "ZH-R1": 0.0
+          },
+          "all_zero": true,
+          "positive_top_tie": false,
+          "positive_ranking": [],
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "rr_at_3": 0
+        },
+        {
+          "id": "mixed-1",
+          "query": "门诊的票据传了两遍，应该由谁核对？",
+          "tokens": [
+            "门诊的票据传了两遍",
+            "应该由谁核对"
+          ],
+          "relevant_ids": [
+            "ZH-R3"
+          ],
+          "raw_ranking": [
+            "ZH-R4",
+            "ZH-R3",
+            "ZH-R2",
+            "ZH-R1"
+          ],
+          "scores": {
+            "ZH-R4": 0.0,
+            "ZH-R3": 0.0,
+            "ZH-R2": 0.0,
+            "ZH-R1": 0.0
+          },
+          "all_zero": true,
+          "positive_top_tie": false,
+          "positive_ranking": [],
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "rr_at_3": 0
+        },
+        {
+          "id": "unrelated-1",
+          "query": "今天上海天气怎么样？",
+          "tokens": [
+            "今天上海天气怎么样"
+          ],
+          "relevant_ids": [],
+          "raw_ranking": [
+            "ZH-R4",
+            "ZH-R3",
+            "ZH-R2",
+            "ZH-R1"
+          ],
+          "scores": {
+            "ZH-R4": 0.0,
+            "ZH-R3": 0.0,
+            "ZH-R2": 0.0,
+            "ZH-R1": 0.0
+          },
+          "all_zero": true,
+          "positive_top_tie": false,
+          "positive_ranking": [],
+          "correct_abstention": true
+        },
+        {
+          "id": "unrelated-2",
+          "query": "如何修改账户密码？",
+          "tokens": [
+            "如何修改账户密码"
+          ],
+          "relevant_ids": [],
+          "raw_ranking": [
+            "ZH-R4",
+            "ZH-R3",
+            "ZH-R2",
+            "ZH-R1"
+          ],
+          "scores": {
+            "ZH-R4": 0.0,
+            "ZH-R3": 0.0,
+            "ZH-R2": 0.0,
+            "ZH-R1": 0.0
+          },
+          "all_zero": true,
+          "positive_top_tie": false,
+          "positive_ranking": [],
+          "correct_abstention": true
+        },
+        {
+          "id": "unrelated-3",
+          "query": "门诊挂号时间是几点？",
+          "tokens": [
+            "门诊挂号时间是几点"
+          ],
+          "relevant_ids": [],
+          "raw_ranking": [
+            "ZH-R4",
+            "ZH-R3",
+            "ZH-R2",
+            "ZH-R1"
+          ],
+          "scores": {
+            "ZH-R4": 0.0,
+            "ZH-R3": 0.0,
+            "ZH-R2": 0.0,
+            "ZH-R1": 0.0
+          },
+          "all_zero": true,
+          "positive_top_tie": false,
+          "positive_ranking": [],
+          "correct_abstention": true
+        }
+      ]
+    },
+    {
+      "mode": "bigram",
+      "rule_order": [
+        "ZH-R4",
+        "ZH-R3",
+        "ZH-R2",
+        "ZH-R1"
+      ],
+      "rule_tokens": {
+        "ZH-R4": [
+          "门诊",
+          "诊申",
+          "申请",
+          "请需",
+          "需提",
+          "提供",
+          "供费",
+          "费用",
+          "用明",
+          "明细"
+        ],
+        "ZH-R3": [
+          "重复",
+          "复提",
+          "提交",
+          "交的",
+          "的票",
+          "票据",
+          "据交",
+          "交人",
+          "人工",
+          "工复",
+          "复核"
+        ],
+        "ZH-R2": [
+          "意外",
+          "外申",
+          "申请",
+          "请需",
+          "需提",
+          "提供",
+          "供事",
+          "事故",
+          "故说",
+          "说明"
+        ],
+        "ZH-R1": [
+          "住院",
+          "院申",
+          "申请",
+          "请需",
+          "需提",
+          "提供",
+          "供出",
+          "出院",
+          "院记",
+          "记录"
+        ]
+      },
+      "summary": {
+        "relevant_count": 9,
+        "unrelated_count": 3,
+        "all_zero_count": 3,
+        "correct_abstentions": 2,
+        "raw": {
+          "recall_at_1": 0.7777777777777778,
+          "recall_at_3": 0.8888888888888888,
+          "mrr_at_3": 0.8333333333333334,
+          "mrr": 0.8611111111111112
+        },
+        "positive_only": {
+          "recall_at_1": 0.7777777777777778,
+          "recall_at_3": 0.8888888888888888,
+          "mrr_at_3": 0.8333333333333334,
+          "mrr": 0.8333333333333334
+        }
+      },
+      "queries": [
+        {
+          "id": "direct-1",
+          "query": "门诊缺少费用明细怎么办？",
+          "tokens": [
+            "门诊",
+            "诊缺",
+            "缺少",
+            "少费",
+            "费用",
+            "用明",
+            "明细",
+            "细怎",
+            "怎么",
+            "么办"
+          ],
+          "relevant_ids": [
+            "ZH-R4"
+          ],
+          "raw_ranking": [
+            "ZH-R4",
+            "ZH-R3",
+            "ZH-R2",
+            "ZH-R1"
+          ],
+          "scores": {
+            "ZH-R4": 3.4268026905918965,
+            "ZH-R3": 0.0,
+            "ZH-R2": 0.0,
+            "ZH-R1": 0.0
+          },
+          "all_zero": false,
+          "positive_top_tie": false,
+          "positive_ranking": [
+            "ZH-R4"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "rr_at_3": 1.0
+        },
+        {
+          "id": "direct-2",
+          "query": "住院理赔要提交哪些出院材料？",
+          "tokens": [
+            "住院",
+            "院理",
+            "理赔",
+            "赔要",
+            "要提",
+            "提交",
+            "交哪",
+            "哪些",
+            "些出",
+            "出院",
+            "院材",
+            "材料"
+          ],
+          "relevant_ids": [
+            "ZH-R1"
+          ],
+          "raw_ranking": [
+            "ZH-R1",
+            "ZH-R3",
+            "ZH-R4",
+            "ZH-R2"
+          ],
+          "scores": {
+            "ZH-R1": 1.7134013452959482,
+            "ZH-R3": 0.8202883654279893,
+            "ZH-R4": 0.0,
+            "ZH-R2": 0.0
+          },
+          "all_zero": false,
+          "positive_top_tie": false,
+          "positive_ranking": [
+            "ZH-R1",
+            "ZH-R3"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "rr_at_3": 1.0
+        },
+        {
+          "id": "direct-3",
+          "query": "意外受伤需要提交事故说明吗？",
+          "tokens": [
+            "意外",
+            "外受",
+            "受伤",
+            "伤需",
+            "需要",
+            "要提",
+            "提交",
+            "交事",
+            "事故",
+            "故说",
+            "说明",
+            "明吗"
+          ],
+          "relevant_ids": [
+            "ZH-R2"
+          ],
+          "raw_ranking": [
+            "ZH-R2",
+            "ZH-R3",
+            "ZH-R4",
+            "ZH-R1"
+          ],
+          "scores": {
+            "ZH-R2": 3.4268026905918965,
+            "ZH-R3": 0.8202883654279893,
+            "ZH-R4": 0.0,
+            "ZH-R1": 0.0
+          },
+          "all_zero": false,
+          "positive_top_tie": false,
+          "positive_ranking": [
+            "ZH-R2",
+            "ZH-R3"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "rr_at_3": 1.0
+        },
+        {
+          "id": "direct-4",
+          "query": "同一张票据重复提交后怎么处理？",
+          "tokens": [
+            "同一",
+            "一张",
+            "张票",
+            "票据",
+            "据重",
+            "重复",
+            "复提",
+            "提交",
+            "交后",
+            "后怎",
+            "怎么",
+            "么处",
+            "处理"
+          ],
+          "relevant_ids": [
+            "ZH-R3"
+          ],
+          "raw_ranking": [
+            "ZH-R3",
+            "ZH-R4",
+            "ZH-R2",
+            "ZH-R1"
+          ],
+          "scores": {
+            "ZH-R3": 3.2811534617119573,
+            "ZH-R4": 0.0,
+            "ZH-R2": 0.0,
+            "ZH-R1": 0.0
+          },
+          "all_zero": false,
+          "positive_top_tie": false,
+          "positive_ranking": [
+            "ZH-R3"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "rr_at_3": 1.0
+        },
+        {
+          "id": "paraphrase-1",
+          "query": "普通门诊报销要附收费清单吗？",
+          "tokens": [
+            "普通",
+            "通门",
+            "门诊",
+            "诊报",
+            "报销",
+            "销要",
+            "要附",
+            "附收",
+            "收费",
+            "费清",
+            "清单",
+            "单吗"
+          ],
+          "relevant_ids": [
+            "ZH-R4"
+          ],
+          "raw_ranking": [
+            "ZH-R4",
+            "ZH-R3",
+            "ZH-R2",
+            "ZH-R1"
+          ],
+          "scores": {
+            "ZH-R4": 0.8567006726479741,
+            "ZH-R3": 0.0,
+            "ZH-R2": 0.0,
+            "ZH-R1": 0.0
+          },
+          "all_zero": false,
+          "positive_top_tie": false,
+          "positive_ranking": [
+            "ZH-R4"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "rr_at_3": 1.0
+        },
+        {
+          "id": "paraphrase-2",
+          "query": "在病房治疗后办了离院手续，报销要附什么资料？",
+          "tokens": [
+            "在病",
+            "病房",
+            "房治",
+            "治疗",
+            "疗后",
+            "后办",
+            "办了",
+            "了离",
+            "离院",
+            "院手",
+            "手续",
+            "报销",
+            "销要",
+            "要附",
+            "附什",
+            "什么",
+            "么资",
+            "资料"
+          ],
+          "relevant_ids": [
+            "ZH-R1"
+          ],
+          "raw_ranking": [
+            "ZH-R4",
+            "ZH-R3",
+            "ZH-R2",
+            "ZH-R1"
+          ],
+          "scores": {
+            "ZH-R4": 0.0,
+            "ZH-R3": 0.0,
+            "ZH-R2": 0.0,
+            "ZH-R1": 0.0
+          },
+          "all_zero": true,
+          "positive_top_tie": false,
+          "positive_ranking": [],
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "rr_at_3": 0
+        },
+        {
+          "id": "paraphrase-3",
+          "query": "因突发外伤申请理赔，要写清事发经过吗？",
+          "tokens": [
+            "因突",
+            "突发",
+            "发外",
+            "外伤",
+            "伤申",
+            "申请",
+            "请理",
+            "理赔",
+            "要写",
+            "写清",
+            "清事",
+            "事发",
+            "发经",
+            "经过",
+            "过吗"
+          ],
+          "relevant_ids": [
+            "ZH-R2"
+          ],
+          "raw_ranking": [
+            "ZH-R4",
+            "ZH-R2",
+            "ZH-R1",
+            "ZH-R3"
+          ],
+          "scores": {
+            "ZH-R4": 0.1622539152742376,
+            "ZH-R2": 0.1622539152742376,
+            "ZH-R1": 0.1622539152742376,
+            "ZH-R3": 0.0
+          },
+          "all_zero": false,
+          "positive_top_tie": true,
+          "positive_ranking": [
+            "ZH-R4",
+            "ZH-R2",
+            "ZH-R1"
+          ],
+          "recall_at_1": 0.0,
+          "recall_at_3": 1.0,
+          "rr_at_3": 0.5
+        },
+        {
+          "id": "paraphrase-4",
+          "query": "一张票据上传了两遍，需要谁核对？",
+          "tokens": [
+            "一张",
+            "张票",
+            "票据",
+            "据上",
+            "上传",
+            "传了",
+            "了两",
+            "两遍",
+            "需要",
+            "要谁",
+            "谁核",
+            "核对"
+          ],
+          "relevant_ids": [
+            "ZH-R3"
+          ],
+          "raw_ranking": [
+            "ZH-R3",
+            "ZH-R4",
+            "ZH-R2",
+            "ZH-R1"
+          ],
+          "scores": {
+            "ZH-R3": 0.8202883654279893,
+            "ZH-R4": 0.0,
+            "ZH-R2": 0.0,
+            "ZH-R1": 0.0
+          },
+          "all_zero": false,
+          "positive_top_tie": false,
+          "positive_ranking": [
+            "ZH-R3"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "rr_at_3": 1.0
+        },
+        {
+          "id": "mixed-1",
+          "query": "门诊的票据传了两遍，应该由谁核对？",
+          "tokens": [
+            "门诊",
+            "诊的",
+            "的票",
+            "票据",
+            "据传",
+            "传了",
+            "了两",
+            "两遍",
+            "应该",
+            "该由",
+            "由谁",
+            "谁核",
+            "核对"
+          ],
+          "relevant_ids": [
+            "ZH-R3"
+          ],
+          "raw_ranking": [
+            "ZH-R3",
+            "ZH-R4",
+            "ZH-R2",
+            "ZH-R1"
+          ],
+          "scores": {
+            "ZH-R3": 1.6405767308559787,
+            "ZH-R4": 0.8567006726479741,
+            "ZH-R2": 0.0,
+            "ZH-R1": 0.0
+          },
+          "all_zero": false,
+          "positive_top_tie": false,
+          "positive_ranking": [
+            "ZH-R3",
+            "ZH-R4"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_3": 1.0,
+          "rr_at_3": 1.0
+        },
+        {
+          "id": "unrelated-1",
+          "query": "今天上海天气怎么样？",
+          "tokens": [
+            "今天",
+            "天上",
+            "上海",
+            "海天",
+            "天气",
+            "气怎",
+            "怎么",
+            "么样"
+          ],
+          "relevant_ids": [],
+          "raw_ranking": [
+            "ZH-R4",
+            "ZH-R3",
+            "ZH-R2",
+            "ZH-R1"
+          ],
+          "scores": {
+            "ZH-R4": 0.0,
+            "ZH-R3": 0.0,
+            "ZH-R2": 0.0,
+            "ZH-R1": 0.0
+          },
+          "all_zero": true,
+          "positive_top_tie": false,
+          "positive_ranking": [],
+          "correct_abstention": true
+        },
+        {
+          "id": "unrelated-2",
+          "query": "如何修改账户密码？",
+          "tokens": [
+            "如何",
+            "何修",
+            "修改",
+            "改账",
+            "账户",
+            "户密",
+            "密码"
+          ],
+          "relevant_ids": [],
+          "raw_ranking": [
+            "ZH-R4",
+            "ZH-R3",
+            "ZH-R2",
+            "ZH-R1"
+          ],
+          "scores": {
+            "ZH-R4": 0.0,
+            "ZH-R3": 0.0,
+            "ZH-R2": 0.0,
+            "ZH-R1": 0.0
+          },
+          "all_zero": true,
+          "positive_top_tie": false,
+          "positive_ranking": [],
+          "correct_abstention": true
+        },
+        {
+          "id": "unrelated-3",
+          "query": "门诊挂号时间是几点？",
+          "tokens": [
+            "门诊",
+            "诊挂",
+            "挂号",
+            "号时",
+            "时间",
+            "间是",
+            "是几",
+            "几点"
+          ],
+          "relevant_ids": [],
+          "raw_ranking": [
+            "ZH-R4",
+            "ZH-R3",
+            "ZH-R2",
+            "ZH-R1"
+          ],
+          "scores": {
+            "ZH-R4": 0.8567006726479741,
+            "ZH-R3": 0.0,
+            "ZH-R2": 0.0,
+            "ZH-R1": 0.0
+          },
+          "all_zero": false,
+          "positive_top_tie": false,
+          "positive_ranking": [
+            "ZH-R4"
+          ],
+          "correct_abstention": false
+        }
+      ]
+    }
+  ]
+}

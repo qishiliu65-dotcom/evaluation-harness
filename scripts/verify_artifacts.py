@@ -1,4 +1,4 @@
-"""Audit recorded M1/M3/M4 evidence locally. Never constructs an API client."""
+"""Audit recorded M1/M3/M4/M6 evidence locally. Never constructs an API client."""
 import json
 from pathlib import Path
 
@@ -6,6 +6,7 @@ from eval_harness.agent_experiment import load_agent_cases
 from eval_harness.agent_metrics import (
     compute_argument_accuracy, compute_tool_selection_accuracy,
 )
+from eval_harness.claims.experiment import run_experiment
 from eval_harness.reproducibility import compute_file_sha256
 
 
@@ -22,7 +23,27 @@ def check_hash(path, expected):
     require(compute_file_sha256(path) == expected, f"SHA-256 mismatch: {path}")
 
 
+def verify_claims():
+    for version in ("v0.1", "v0.2"):
+        dataset = Path(f"data/claims/review_dev_{version}.jsonl")
+        recorded = read(f"results/claims/{dataset.stem}_mock.json")
+        require(run_experiment(dataset) == recorded, f"Offline review mismatch: {dataset}")
+    for path, digest in read("results/claims/zh_bm25_v0.1.json")["inputs_sha256"].items():
+        check_hash(path, digest)
+    replay = read("results/claims/claims_field_replay.json")
+    baseline = replay["baseline"]
+    check_hash(baseline["report"], baseline["sha256"])
+    check_hash("data/claims/review_dev_v0.2.jsonl", replay["dataset_sha256"])
+    live = read(baseline["report"])
+    require(live["dataset_sha256"] == replay["dataset_sha256"]
+            and live["case_id"] == replay["case_id"], "Replay input mismatch")
+    require([q["tool_record"] for q in live["queries"]]
+            == [q["tool_record"] for q in replay["replay"]["queries"]], "Replay tool mismatch")
+    print("PASS: M6 offline reviews, retrieval inputs and replay provenance")
+
+
 def main():
+    verify_claims()
     for mode in ("exact", "normalized"):
         report = read(f"results/eval_v0.1_{mode}.json")
         check_hash("data/eval_cases.jsonl", report["dataset_sha256"])

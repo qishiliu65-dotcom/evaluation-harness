@@ -1,0 +1,153 @@
+{
+  "model": "qwen3.8-max",
+  "dataset_sha256": "ee0ad768134f7b7b4dfe95241719142455f6e159f2c5baa0d67a180743201885",
+  "case_id": "claim-003",
+  "review": {
+    "application_id": "M-017",
+    "status": "MANUAL_REVIEW",
+    "missing_documents": [],
+    "issues": [
+      {
+        "code": "AMOUNT_MISMATCH",
+        "rule_id": "R2",
+        "description": "发票费用总额与明细费用合计相差 60.00 元。",
+        "evidence": [
+          {
+            "document_id": "B",
+            "line_number": 2,
+            "raw_text": "费用总额 680.00 元"
+          },
+          {
+            "document_id": "C",
+            "line_number": 2,
+            "raw_text": "费用合计 620.00 元"
+          }
+        ]
+      }
+    ],
+    "message": "请人工复核所列问题。"
+  },
+  "score": {
+    "case_id": "claim-003",
+    "expected_status": "MANUAL_REVIEW",
+    "actual_status": "MANUAL_REVIEW",
+    "task_success": true,
+    "evidence_passed": true,
+    "errors": []
+  },
+  "queries": [
+    {
+      "question": "发票总额是多少？",
+      "tool_correct": true,
+      "passed": true,
+      "tool_record": {
+        "application_id": "M-017",
+        "tool_name": "get_field_evidence",
+        "success": true,
+        "error": null,
+        "field_path": "invoice.total_amount"
+      },
+      "reply": {
+        "application_id": "M-017",
+        "status": "answered",
+        "answer": "材料 B 第 2 行原文为「费用总额 680.00 元」。",
+        "error": null,
+        "evidence": {
+          "field_path": "invoice.total_amount",
+          "document_id": "B",
+          "value": "680.00 元",
+          "line_number": 2,
+          "raw_text": "费用总额 680.00 元"
+        }
+      }
+    },
+    {
+      "question": "费用明细合计是多少？",
+      "tool_correct": true,
+      "passed": false,
+      "tool_record": {
+        "application_id": "M-017",
+        "tool_name": "get_field_evidence",
+        "success": true,
+        "error": null,
+        "field_path": "expense_details.total_amount"
+      },
+      "reply": {
+        "application_id": "M-017",
+        "status": "answer_failed",
+        "answer": "未能核实回答引用的依据。",
+        "error": "invalid_reference",
+        "evidence": null
+      }
+    }
+  ],
+  "passed": false,
+  "elapsed_seconds": 38.716,
+  "request_count": 7,
+  "total_tokens": 4210,
+  "requests": [
+    {
+      "stage": "extraction",
+      "http_status": 200,
+      "usage": {
+        "prompt_tokens": 280,
+        "completion_tokens": 250,
+        "total_tokens": 530
+      }
+    },
+    {
+      "stage": "extraction",
+      "http_status": 200,
+      "usage": {
+        "prompt_tokens": 334,
+        "completion_tokens": 408,
+        "total_tokens": 742
+      }
+    },
+    {
+      "stage": "extraction",
+      "http_status": 200,
+      "usage": {
+        "prompt_tokens": 288,
+        "completion_tokens": 309,
+        "total_tokens": 597
+      }
+    },
+    {
+      "stage": "tool_selection",
+      "http_status": 200,
+      "usage": {
+        "prompt_tokens": 600,
+        "completion_tokens": 84,
+        "total_tokens": 684
+      }
+    },
+    {
+      "stage": "final_response",
+      "http_status": 200,
+      "usage": {
+        "prompt_tokens": 227,
+        "completion_tokens": 389,
+        "total_tokens": 616
+      }
+    },
+    {
+      "stage": "tool_selection",
+      "http_status": 200,
+      "usage": {
+        "prompt_tokens": 601,
+        "completion_tokens": 57,
+        "total_tokens": 658
+      }
+    },
+    {
+      "stage": "final_response",
+      "http_status": 200,
+      "usage": {
+        "prompt_tokens": 230,
+        "completion_tokens": 153,
+        "total_tokens": 383
+      }
+    }
+  ]
+}

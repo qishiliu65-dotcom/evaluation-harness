@@ -1,0 +1,79 @@
+{
+  "mode": "offline_replay",
+  "scope": "复用历史报告中的工具名称和参数，离线模拟材料抽取，重新执行工具、引用核验和评分。未再次测试模型选工具的能力。",
+  "case_id": "claim-003",
+  "dataset_sha256": "ee0ad768134f7b7b4dfe95241719142455f6e159f2c5baa0d67a180743201885",
+  "baseline": {
+    "report": "results/claims/live_20261219_222719.json",
+    "sha256": "8122d1e165e6f2706b6f89abca8f31af2514943da6168c01f2427d12a849f1ae",
+    "model": "qwen3.8-max",
+    "requests": 7,
+    "total_tokens": 4210,
+    "queries_passed": 1,
+    "queries_total": 2,
+    "removed_stage_historical_tokens": 999
+  },
+  "replay": {
+    "paid_requests": 0,
+    "mocked_extractions": 3,
+    "replayed_tool_selections": 2,
+    "final_model_requests": 0,
+    "review_matches_baseline": true,
+    "queries_passed": 2,
+    "queries_total": 2,
+    "queries": [
+      {
+        "question": "发票总额是多少？",
+        "expected_field": "invoice.total_amount",
+        "tool_correct": true,
+        "passed": true,
+        "tool_record": {
+          "application_id": "M-017",
+          "tool_name": "get_field_evidence",
+          "success": true,
+          "error": null,
+          "field_path": "invoice.total_amount"
+        },
+        "reply": {
+          "application_id": "M-017",
+          "status": "answered",
+          "answer": "材料 B 第 2 行原文为「费用总额 680.00 元」。",
+          "error": null,
+          "evidence": {
+            "field_path": "invoice.total_amount",
+            "document_id": "B",
+            "value": "680.00 元",
+            "line_number": 2,
+            "raw_text": "费用总额 680.00 元"
+          }
+        }
+      },
+      {
+        "question": "费用明细合计是多少？",
+        "expected_field": "expense_details.total_amount",
+        "tool_correct": true,
+        "passed": true,
+        "tool_record": {
+          "application_id": "M-017",
+          "tool_name": "get_field_evidence",
+          "success": true,
+          "error": null,
+          "field_path": "expense_details.total_amount"
+        },
+        "reply": {
+          "application_id": "M-017",
+          "status": "answered",
+          "answer": "材料 C 第 2 行原文为「费用合计 620.00 元」。",
+          "error": null,
+          "evidence": {
+            "field_path": "expense_details.total_amount",
+            "document_id": "C",
+            "value": "620.00 元",
+            "line_number": 2,
+            "raw_text": "费用合计 620.00 元"
+          }
+        }
+      }
+    ]
+  }
+}

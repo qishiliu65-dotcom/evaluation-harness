@@ -1,0 +1,12 @@
+{"id":"direct-1","query":"门诊缺少费用明细怎么办？","relevant_chunk_ids":["ZH-R4"]}
+{"id":"direct-2","query":"住院理赔要提交哪些出院材料？","relevant_chunk_ids":["ZH-R1"]}
+{"id":"direct-3","query":"意外受伤需要提交事故说明吗？","relevant_chunk_ids":["ZH-R2"]}
+{"id":"direct-4","query":"同一张票据重复提交后怎么处理？","relevant_chunk_ids":["ZH-R3"]}
+{"id":"paraphrase-1","query":"普通门诊报销要附收费清单吗？","relevant_chunk_ids":["ZH-R4"]}
+{"id":"paraphrase-2","query":"在病房治疗后办了离院手续，报销要附什么资料？","relevant_chunk_ids":["ZH-R1"]}
+{"id":"paraphrase-3","query":"因突发外伤申请理赔，要写清事发经过吗？","relevant_chunk_ids":["ZH-R2"]}
+{"id":"paraphrase-4","query":"一张票据上传了两遍，需要谁核对？","relevant_chunk_ids":["ZH-R3"]}
+{"id":"mixed-1","query":"门诊的票据传了两遍，应该由谁核对？","relevant_chunk_ids":["ZH-R3"]}
+{"id":"unrelated-1","query":"今天上海天气怎么样？","relevant_chunk_ids":[]}
+{"id":"unrelated-2","query":"如何修改账户密码？","relevant_chunk_ids":[]}
+{"id":"unrelated-3","query":"门诊挂号时间是几点？","relevant_chunk_ids":[]}

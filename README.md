@@ -1,10 +1,38 @@
 # Evaluation Harness
 
-面向 LLM、RAG 与 Tool-calling Agent 的可复现 AI 评测框架。通过版本化数据集、批量执行、确定性指标、LLM-as-a-Judge 和结构化报告，衡量系统表现、识别分歧并保留可核查的实验依据。
+一个用于评测大模型、检索增强生成（RAG）和工具调用 Agent 的 Python 项目。它把检索、工具选择、参数和最终结果分开检查，帮助定位回答出错的环节。
 
-**Python 3.10 · FastAPI · Qwen API · BM25 · pytest · Docker Compose · GitHub Actions**
+**Python 3.10 · FastAPI · Pydantic · Qwen Function Calling · BM25 · pytest · Docker Compose · GitHub Actions**
 
-本项目以 Evaluation Harness 为核心，RAG Pipeline 和 Agent 是被测对象（Systems Under Test, SUTs）。评测逻辑与被测系统的执行逻辑分离，便于针对不同系统选择合适的指标。
+[预审架构与案例](docs/m6-claims.md) · [快速安装](#quick-start) · [评测结果](#experimental-results) · [持续集成](https://github.com/qishiliu65-dotcom/evaluation-harness/actions/workflows/ci.yml)
+
+## 模拟门诊理赔预审 Agent（M6）
+
+从虚构的门诊病历、发票和费用明细中提取并核对就诊号和金额。材料不全时提示补交，金额冲突或无法辨认时转人工复核。审核员可查询字段原文和模拟条款。系统不做赔付决定。
+
+**示例**　申请 M-017 的发票总额为 680 元，个人支付和明细合计都是 620 元。程序核对发票总额与明细合计，发现 60 元差额，并列出两处原文。
+
+按 [Quick Start](#quick-start) 安装依赖后，在仓库根目录运行。离线演示模拟模型抽取和工具选择，实际执行原文核验、规则检查和引用生成，无需 API Key。
+
+```powershell
+.\.venv\Scripts\python.exe -m eval_harness.claims.demo
+.\.venv\Scripts\python.exe -m eval_harness.claims.experiment --dataset data/claims/review_dev_v0.2.jsonl
+```
+
+```text
+claim-003  申请 M-017  MANUAL_REVIEW
+[R2 / AMOUNT_MISMATCH] 发票费用总额与明细费用合计相差 60.00 元。
+```
+
+**为什么单次字段查询从 2 次模型调用减至 1 次？** 实测中模型选对了工具，最终回答却未通过引用校验。字段工具已经返回唯一的已核验原文，程序可以直接显示材料编号、行号和原文。检索条款时可能有多个候选，仍保留模型选择步骤。
+
+| 验证范围 | 可核查的结果 |
+|---|---|
+| [离线预审开发集](results/claims/review_dev_v0.2_mock.json) | 模拟抽取，任务通过 10/10，错误放行 0/8，问题证据匹配 8/8 |
+| [优化前的 Qwen 实测](results/claims/live_20261219_222719.json) | 1 份申请预审通过评分，2 次工具和参数选择都正确，最终回答通过 1/2 |
+| [优化后的离线回放](results/claims/claims_field_replay.json) | 固定历史工具选择，由程序直接引用字段原文，回答通过 2/2。新流程尚未用真实模型复测 |
+
+[预审与问答源码](src/eval_harness/claims/) · [虚构开发集](data/claims/review_dev_v0.2.jsonl) · [测试用例](tests/claims/) · [指标定义和验证边界](docs/m6-claims.md)
 
 ## Architecture
 
@@ -14,9 +42,11 @@ flowchart LR
     R --> L[LLM SUT]
     R --> G[RAG SUT]
     R --> A[Agent SUT]
+    R --> C[Claims Review SUT]
     L --> E[Evaluators and Metrics]
     G --> E
     A --> E
+    C --> E
     D -->|Reference labels / expectations| E
     E --> P[Structured Reports]
     P --> V[Offline Evidence Audit]
@@ -30,6 +60,7 @@ flowchart LR
 | LLM-as-a-Judge | Human/Gold/Judge 标签对齐、Strict/Lenient Rubric、Raw Agreement、Cohen's κ、混淆矩阵与分歧分析 |
 | RAG evaluation | 文档加载与分块、BM25 检索、上下文构造、生成回答、Recall@K 与 MRR@K |
 | Agent evaluation | 原生 Qwen Tool Calling、工具 Schema、参数验证、Dispatcher、调用记录、严格匹配指标 |
+| Claims review | 材料抽取与原文核验、确定性分流、只读工具查询、预审任务与错误放行评测 |
 | Engineering | JSON/JSONL 结果、数据集 SHA-256、Mock 与自动化测试、离线 CI、Docker 与历史证据校验 |
 
 ## Experimental Results
@@ -86,7 +117,7 @@ $env:RUN_LLM_INTEGRATION = "0"
 .\.venv\Scripts\python.exe scripts/verify_artifacts.py
 ```
 
-验收记录：`187 passed, 1 skipped`。默认跳过真实 LLM 集成测试，避免意外 API 请求。证据校验脚本检查 M1/M3/M4 输入 SHA-256，并复核已保存的 Agent 评测指标；它不重新调用模型。
+含 M6 的本地测试记录为 `508 passed, 1 skipped`，默认跳过真实 LLM 集成测试。`verify_artifacts.py` 校验 M1/M3/M4 输入指纹和 M4 工具调用指标，重新运行两版 M6 离线预审，并核对检索数据、历史报告指纹与回放所用的工具记录。全程无需模型凭据。
 
 ### 2. Run the API
 
@@ -117,12 +148,13 @@ docker compose down
 ## Repository Layout
 
 ```text
-src/eval_harness/    # SUT、Runner、Evaluator、Judge、RAG、Agent 与 API
+src/eval_harness/   # SUT、Runner、Evaluator、Judge、RAG、Agent 与 API
+  claims/           # 模拟门诊材料预审、只读工具与离线实验
 data/               # 版本化数据集、人工/参考标签、RAG 文档
 results/            # 结构化历史实验报告
 tests/              # 单元测试、集成测试与异常场景测试
 scripts/            # 历史证据校验与显式付费实验入口
-docs/               # 工程验收记录
+docs/               # 预审架构、案例与工程验收记录
 .github/workflows/  # GitHub Actions CI
 Dockerfile
 compose.yaml
